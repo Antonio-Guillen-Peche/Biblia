@@ -3,7 +3,7 @@ import { cargarLibro, nombreCap, primerCap, type Libro } from './datos';
 import { Creditos, Ico, Fila } from './comun';
 import { type Pasaje, type Ultimo, type Ajustes, type Marca } from './archivo';
 import { Accesos } from './Explorar';
-import { link, referencia } from './rutas';
+import { link, referencia, rutaIntroduccion } from './rutas';
 
 // Preparar solo el destino que ofrece la pantalla, sin esperar para mostrarla.
 function usePrepararLibro(b: number) {
@@ -72,6 +72,13 @@ export function LibroVista({
       <div className="ph">
         <div className="kk">{l.g}</div>
         <h1>{l.n}</h1>
+      </div>
+      <div className="list">
+        <a className="row" href={rutaIntroduccion(b)}>
+          <span className="n"><Ico n="libro" /></span>
+          <span className="t">Introducción</span>
+          <span className="ch" />
+        </a>
       </div>
       <p className="lh">{l.a === 'Sal' ? 'Salmos' : 'Capítulos'}</p>
       <div className="caps">
