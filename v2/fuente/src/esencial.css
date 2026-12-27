@@ -122,6 +122,7 @@ main:where([data-vista="libros"], [data-vista="guardados"], [data-vista="cuadern
 .ph::after {display:none}
 .herramientas {justify-content:flex-start}
 .escuchar {background:var(--tint);color:var(--app);border:none;min-height:44px}
+main[data-vista="introduccion"] em {font-style:normal}
 .lector .pista {text-align:left;line-height:1.45;margin:12px 0 10px}
 .texto {font-size:calc(20px * var(--fs));letter-spacing:-.019em;overflow-wrap:break-word}
 .texto h2 {text-transform:none;text-align:left;letter-spacing:-.025em;font-size:1.12em;color:var(--ink)}
