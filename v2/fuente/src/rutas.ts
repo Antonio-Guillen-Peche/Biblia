@@ -20,7 +20,9 @@ export type Ruta =
   | RutaCuadernos
   | { v: 'jesus'; tema?: Tema }
   | { v: 'libro'; b: number }
+  | { v: 'introduccion'; b: number }
   | ({ v: 'cap' } & Destino);
+export const rutaIntroduccion = (b: number) => `#/l/${b + 1}/introduccion`;
 export function link({ b, c, ver, hasta, continuar }: Destino) {
   return (
     '#/l/' +
@@ -65,6 +67,7 @@ export function leerRuta(): Ruta {
       c = Number(p[2]),
       l = listaLibros()[b];
     if (!l) return { v: 'libros' };
+    if (p[2] === 'introduccion') return { v: 'introduccion', b };
     if (!p[2] || !punto({ b, c })) return { v: 'libro', b };
     const [ver, hasta] = (p[3] || '').split('-');
     return {

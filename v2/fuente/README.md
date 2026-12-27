@@ -1,6 +1,8 @@
-# Sagrada Biblia 2.0.7
+# Sagrada Biblia 2.0.9
 
 [Abrir Sagrada Biblia](https://antonio-guillen-peche.github.io/Biblia/v2/)
+
+En **Libros → Introducción** se pueden leer y escuchar las introducciones de la edición de Navarra. Cinco son compartidas por dos libros. Para generar `public/libros/introducciones.json`, ejecuta `python3 scripts/introducciones.py RUTA/Sagrada_Biblia.epub` con `lxml` y la ruta local del EPUB.
 
 El menú inferior permite cambiar de sección con un toque o arrastrando la pestaña. En **Guardados → Cuadernos** puedes crear, renombrar y eliminar cuadernos, reunir pasajes con notas y descargar el PDF. Los cuadernos se incluyen en las copias de seguridad de esta edición.
 

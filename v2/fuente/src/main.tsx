@@ -48,6 +48,7 @@ import {
 import { Ico, Simbolo, Ventana } from './comun';
 import { crearLector, type EstadoVoz } from './voz';
 import { Libros, LibroVista, Guardados } from './Libros';
+import { Introduccion } from './Introduccion';
 import { Buscar } from './Buscar';
 import { Lector } from './Lector';
 import { Copias } from './Copias.jsx';
@@ -272,7 +273,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     if (desde.v === 'cap' && hasta.v === 'cap') {
       return hasta.b < desde.b || (hasta.b === desde.b && hasta.c < desde.c) ? 'back' : 'forward';
     }
-    if (hasta.v === 'inicio' || desde.v === 'cap' ||
+    if (hasta.v === 'inicio' || desde.v === 'cap' || desde.v === 'introduccion' ||
         (desde.v === 'libro' && hasta.v === 'libros') ||
         (desde.v === 'cuadernos' && (hasta.v === 'guardados' ||
           (hasta.v === 'cuadernos' && !hasta.modo && (desde.modo || !hasta.id)))) ||
@@ -370,7 +371,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     ruta.modo === 'editar' ? 'Editar cuaderno' :
     ruta.id ? 'Cuaderno' : 'Cuadernos'
   );
-  const titulo = esCap
+  const titulo = esCap || ruta.v === 'introduccion'
     ? nombreLibro(l!)
     : tituloCuadernos || ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
         jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '', cuadernos: 'Cuadernos' })[ruta.v];
@@ -378,12 +379,13 @@ function Biblia({ libros }: { libros: Libro[] }) {
     ? ruta.consulta?.atras || previa || '#/l/' + (ruta.b + 1)
     : ruta.v === 'cuadernos' ? listaCuadernos ? '#/guardados'
       : ruta.modo === 'editar' && ruta.id ? rutaCuaderno(ruta.id) : rutaCuadernos
+    : ruta.v === 'introduccion' ? '#/l/' + (ruta.b + 1)
     : ruta.v === 'libro' ? '#/libros/'+l!.te
     : ruta.v === 'jesus' && ruta.tema ? '#/jesus'
     : ruta.v !== 'inicio' ? '#/' : '';
   const atrastxt = 'Volver';
   const pestana = ruta.v === 'guardados' || ruta.v === 'cuadernos' ? 2 : ruta.v === 'ajustes' ? 3 :
-    ['libros','libro','cap','buscar'].includes(ruta.v) ? 1 : 0;
+    ['libros','libro','introduccion','cap','buscar'].includes(ruta.v) ? 1 : 0;
   function escucharEnInicio(destino:string, bloques:string[], desde:number){
     desdeInicio.current=destino;
     motor.empezar(bloques,desde);
@@ -475,6 +477,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
         {ruta.v === 'libros' && <Libros libros={libros} filtro={ruta.filtro} />}
         {ruta.v === 'libro' && (
           <LibroVista l={l!} b={ruta.b} marcas={[...marcas, ...pasajes]} ultimo={ultimo} />
+        )}
+        {ruta.v === 'introduccion' && (
+          <Introduccion libro={l!} escuchar={bloques => motor.empezar(bloques, 0)} />
         )}
         {esCap && (
           <Lector
