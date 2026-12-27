@@ -111,7 +111,10 @@ def extraer(epub, por_libro):
                 claro = texto_plano(partes)
                 if not claro:
                     continue
-                if el.tag == 'p' and 'h' in el.get('class', '').split() and re.match(r'^Volver al texto\b', claro):
+                navegacion = el.tag == 'p' and 'h' in el.get('class', '').split()
+                if claro.casefold() == 'introducción' and (navegacion or el.tag == 'h6'):
+                    continue
+                if navegacion and re.match(r'^Volver al texto\b', claro):
                     continue
                 if el.tag == 'h2' and actual['titulo'] is None:
                     actual['titulo'] = partes
