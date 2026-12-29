@@ -28,8 +28,6 @@ self.addEventListener('install', (e) => {
     // La portada no lleva una huella en su nombre. Evitar que HTTP nos devuelva la antigua.
     const rutas = ARCHIVOS.map(ruta => new Request(new URL(ruta === './' ? './?edicion=' + CACHE : ruta, self.registration.scope), {cache:'reload'}));
     await cache.addAll(rutas);
-    // La edición inicial no tenía diálogo para activar una actualización.
-    if (await caches.has('biblia-18a65e72a56c')) await self.skipWaiting();
   })());
 });
 self.addEventListener("message", e => { if(e.data?.type==="INSTALAR_BIBLIA")e.waitUntil(self.skipWaiting()); });
@@ -42,8 +40,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
+  const base = self.registration.scope;
+  if (!url.href.startsWith(base)) return;
   const pagina = e.request.mode === 'navigate';
+  // Una navegación a otra edición debe llegar a su propio servicio.
+  if (pagina && url.pathname !== new URL(base).pathname &&
+      url.pathname !== new URL('index.html', base).pathname) return;
   e.respondWith(
     caches.open(CACHE).then(c=>c.match(pagina ? './' : e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)),
   );
