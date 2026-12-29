@@ -1,6 +1,6 @@
 // Generado por scripts/offline.mjs. No editar.
-const CACHE = 'biblia-ce73049b9e88';
-const ARCHIVOS = ["./","adviento.webp","assets/index-Bjo2LkJl.css","assets/index-C5j_kiIS.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","cuaresma.webp","emaus.webp","galilea.svg","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","llamada.webp","manifest.webmanifest","navidad.webp","nicodemo.webp","oracion.webp","pascua.webp","samaritana.webp","semana-santa.webp","senor.webp","virgen.webp"];
+const CACHE = 'biblia-08a7027571ed';
+const ARCHIVOS = ["./","adviento.webp","assets/index-Bjo2LkJl.css","assets/index-CxK5L-4h.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","cuaresma.webp","emaus.webp","galilea.svg","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","llamada.webp","manifest.webmanifest","navidad.webp","nicodemo.webp","oracion.webp","pascua.webp","samaritana.webp","semana-santa.webp","senor.webp","virgen.webp"];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
