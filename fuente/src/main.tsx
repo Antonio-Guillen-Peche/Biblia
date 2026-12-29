@@ -144,7 +144,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     seguir = useRef(''),
     ajRef = useRef(aj);
   ajRef.current = aj;
-  const avisos = useVersion();
+  const avisos = useVersion(voz.estado !== 'parada');
   const [previa, volver] = useState('');
   const motor = useMemo(
     () =>
@@ -413,8 +413,6 @@ function Biblia({ libros }: { libros: Libro[] }) {
           />
         </Ventana>
       )}
-      {(avisos.visible || (avisos.pendiente && ruta.v === 'libros' && !panel && voz.estado === 'parada')) &&
-        avisos.ventana}
       <main key={clave}>
         {ruta.v === 'jesus' && <JesusMeHabla tema={ruta.tema} />}
         {ruta.v === 'paralelos' && <Paralelos />}
