@@ -1,3 +1,4 @@
+import { quitarGuionesOpcionales } from '../../../fuente/src/guiones.js';
 import type { Pasaje, Punto, Rango } from './archivo';
 
 type Intervalo = { inicio: number; fin: number };
@@ -136,12 +137,12 @@ export function leerSeleccion(contenedor: HTMLElement, seleccion: Selection | nu
   const medida = contenedor.ownerDocument.createRange();
   for (const texto of contenedor.querySelectorAll<HTMLElement>('[data-verso][data-inicio]')) {
     if (!rango.intersectsNode(texto)) continue;
-    const contenido = texto.textContent ?? '';
+    const contenido = quitarGuionesOpcionales(texto.textContent ?? '');
     const offset = (nodo: Node, posicion: number, otro: number) => {
       if (!texto.contains(nodo)) return otro;
       medida.selectNodeContents(texto);
       medida.setEnd(nodo, posicion);
-      return medida.toString().length;
+      return quitarGuionesOpcionales(medida.toString()).length;
     };
     const inicio = offset(rango.startContainer, rango.startOffset, 0);
     const fin = offset(rango.endContainer, rango.endOffset, contenido.length);

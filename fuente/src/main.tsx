@@ -11,6 +11,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/manrope';
 import './estilos.css';
+import { prepararLecturaBiblica } from './guiones.js';
 import './copias.css';
 import './movil.css';
 import './explorar.css';
@@ -512,6 +513,7 @@ class Protector extends Component<{ children: ReactNode }, { error: string }> {
   }
 }
 
+prepararLecturaBiblica(raiz);
 createRoot(raiz).render(
   <StrictMode>
     <Protector>
