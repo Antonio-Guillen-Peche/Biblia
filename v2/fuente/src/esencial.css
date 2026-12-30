@@ -120,8 +120,13 @@ main:where([data-vista="libros"], [data-vista="guardados"], [data-vista="cuadern
 .ph h1 {font-size:clamp(29px,calc(34px * var(--fs)),43px);letter-spacing:-.055em}
 .ph .kk {font:680 15px/1.45 var(--fu);letter-spacing:-.01em;text-transform:none}
 .ph::after {display:none}
-.herramientas {justify-content:flex-start}
+.herramientas {justify-content:flex-start;flex-wrap:wrap}
 .escuchar {background:var(--tint);color:var(--app);border:none;min-height:44px}
+.ir-versiculo {
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);
+  border-radius:30px;background:var(--card);color:var(--app);font:720 15px/1.2 var(--fu);
+}
+.ir-versiculo:active {background:var(--tint)}
 main[data-vista="introduccion"] em {font-style:normal}
 .lector .pista {text-align:left;line-height:1.45;margin:12px 0 10px}
 .texto {font-size:calc(20px * var(--fs));letter-spacing:-.019em;overflow-wrap:break-word}

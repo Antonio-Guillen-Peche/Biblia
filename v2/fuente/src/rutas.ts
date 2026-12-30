@@ -21,6 +21,7 @@ export type Ruta =
   | { v: 'jesus'; tema?: Tema }
   | { v: 'libro'; b: number }
   | { v: 'introduccion'; b: number }
+  | ({ v: 'versiculos' } & Punto)
   | ({ v: 'cap' } & Destino);
 export const rutaIntroduccion = (b: number) => `#/l/${b + 1}/introduccion`;
 export function link({ b, c, ver, hasta, continuar }: Destino) {
@@ -32,6 +33,7 @@ export function link({ b, c, ver, hasta, continuar }: Destino) {
     (continuar ? '/seguir' : ver ? '/' + ver + (hasta && hasta !== ver ? '-' + hasta : '') : '')
   );
 }
+export const rutaVersiculos = (capitulo: Punto) => link(capitulo) + '/versiculos';
 export const referencia = (l: Libro, c: number, v?: string, h?: string) =>
   nombreCap(l, c) + (v ? ', ' + v + (h && h !== v ? '–' + h : '') : '');
 export function leerRuta(): Ruta {
@@ -69,6 +71,7 @@ export function leerRuta(): Ruta {
     if (!l) return { v: 'libros' };
     if (p[2] === 'introduccion') return { v: 'introduccion', b };
     if (!p[2] || !punto({ b, c })) return { v: 'libro', b };
+    if (p[3] === 'versiculos') return { v: 'versiculos', b, c };
     const [ver, hasta] = (p[3] || '').split('-');
     return {
       v: 'cap',

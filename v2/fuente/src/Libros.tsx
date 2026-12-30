@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { cargarLibro, nombreCap, primerCap, type Libro } from './datos';
+import { capitulo, capituloDisponible, cargarLibro, idVerso, nombreCap, primerCap, versiculos, type Libro } from './datos';
 import { Creditos, Ico, Fila } from './comun';
 import { type Pasaje, type Ultimo, type Ajustes, type Marca } from './archivo';
 import { Accesos } from './Explorar';
@@ -96,6 +96,48 @@ export function LibroVista({
           </a>
         ))}
       </div>
+    </>
+  );
+}
+
+export function VersiculosVista({ l, b, c }: { l: Libro; b: number; c: number }) {
+  const [cap, poner] = useState(() => capituloDisponible(b, c));
+  const [error, fallo] = useState(false);
+  const [intento, reintentar] = useState(0);
+  useEffect(() => {
+    if (cap !== null) return;
+    let vivo = true;
+    fallo(false);
+    capitulo(b, c).then(
+      (datos) => { if (vivo) poner(datos); },
+      () => { if (vivo) fallo(true); },
+    );
+    return () => { vivo = false; };
+  }, [b, c, cap, intento]);
+
+  const numeros = cap ? versiculos(cap).map(([, etiqueta]) => idVerso(etiqueta)).filter(Boolean) : [];
+  return (
+    <>
+      <div className="ph"><h1>{nombreCap(l, c)}</h1></div>
+      {error ? (
+        <>
+          <p className="intro" role="alert">No se pudo abrir el capítulo. Comprueba la conexión.</p>
+          <button className="alterno" onClick={() => reintentar((i) => i + 1)}>Reintentar</button>
+        </>
+      ) : cap === null ? (
+        <p className="intro" role="status">Cargando versículos…</p>
+      ) : numeros.length ? (
+        <>
+          <p className="lh">Elige un versículo</p>
+          <nav className="caps" aria-label="Versículos del capítulo">
+            {numeros.map((ver) => (
+              <a key={ver} aria-label={'Versículo ' + ver} href={link({ b, c, ver })}>{ver}</a>
+            ))}
+          </nav>
+        </>
+      ) : (
+        <p className="intro" role="status">Este capítulo se lee como texto continuo.</p>
+      )}
     </>
   );
 }
