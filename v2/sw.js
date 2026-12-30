@@ -1,15 +1,35 @@
 // Generado por scripts/offline.mjs. No editar.
-const CACHE = 'biblia:v2:16eeb6b4b594';
-const ARCHIVOS = ["./","assets/CuadernoPdf-arks4pU2.js","assets/html2canvas.esm-DXEQVQnt.js","assets/index-5Wvjl_BV.css","assets/index-CxWUHdbA.js","assets/index.es-DNPzSl33.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","assets/purify.es-C5D72I_B.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","libros/01.json","libros/02.json","libros/03.json","libros/04.json","libros/05.json","libros/06.json","libros/07.json","libros/08.json","libros/09.json","libros/10.json","libros/11.json","libros/12.json","libros/13.json","libros/14.json","libros/15.json","libros/16.json","libros/17.json","libros/18.json","libros/19.json","libros/20.json","libros/21.json","libros/22.json","libros/23.json","libros/24.json","libros/25.json","libros/26.json","libros/27.json","libros/28.json","libros/29.json","libros/30.json","libros/31.json","libros/32.json","libros/33.json","libros/34.json","libros/35.json","libros/36.json","libros/37.json","libros/38.json","libros/39.json","libros/40.json","libros/41.json","libros/42.json","libros/43.json","libros/44.json","libros/45.json","libros/46.json","libros/47.json","libros/48.json","libros/49.json","libros/50.json","libros/51.json","libros/52.json","libros/53.json","libros/54.json","libros/55.json","libros/56.json","libros/57.json","libros/58.json","libros/59.json","libros/60.json","libros/61.json","libros/62.json","libros/63.json","libros/64.json","libros/65.json","libros/66.json","libros/67.json","libros/68.json","libros/69.json","libros/70.json","libros/71.json","libros/72.json","libros/73.json","libros/indice.json","libros/introducciones.json","manifest.webmanifest"];
+const CACHE = 'biblia:v2:236b1f3aeead';
+const EDICION = "2.0.12";
+const ARCHIVOS = ["assets/CuadernoPdf-QYmHTL83.js","assets/html2canvas.esm-DXEQVQnt.js","assets/index-5Wvjl_BV.css","assets/index-D9xeXmbr.js","assets/index.es-C83bV1nq.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","assets/purify.es-C5D72I_B.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","libros/01.json","libros/02.json","libros/03.json","libros/04.json","libros/05.json","libros/06.json","libros/07.json","libros/08.json","libros/09.json","libros/10.json","libros/11.json","libros/12.json","libros/13.json","libros/14.json","libros/15.json","libros/16.json","libros/17.json","libros/18.json","libros/19.json","libros/20.json","libros/21.json","libros/22.json","libros/23.json","libros/24.json","libros/25.json","libros/26.json","libros/27.json","libros/28.json","libros/29.json","libros/30.json","libros/31.json","libros/32.json","libros/33.json","libros/34.json","libros/35.json","libros/36.json","libros/37.json","libros/38.json","libros/39.json","libros/40.json","libros/41.json","libros/42.json","libros/43.json","libros/44.json","libros/45.json","libros/46.json","libros/47.json","libros/48.json","libros/49.json","libros/50.json","libros/51.json","libros/52.json","libros/53.json","libros/54.json","libros/55.json","libros/56.json","libros/57.json","libros/58.json","libros/59.json","libros/60.json","libros/61.json","libros/62.json","libros/63.json","libros/64.json","libros/65.json","libros/66.json","libros/67.json","libros/68.json","libros/69.json","libros/70.json","libros/71.json","libros/72.json","libros/73.json","libros/indice.json","libros/introducciones.json","manifest.webmanifest"];
+const RECURSOS_PORTADA = ["assets/index-D9xeXmbr.js","assets/index-5Wvjl_BV.css"];
+
+async function descargarPortada() {
+  for (const edicion of [CACHE, CACHE + '-' + Date.now()]) {
+    const url = new URL('./', self.registration.scope);
+    url.searchParams.set('edicion', edicion);
+    const respuesta = await fetch(url, {cache:'reload'});
+    if (!respuesta.ok) continue;
+    const html = await respuesta.clone().text();
+    // Durante la publicación puede llegar el HTML de la versión anterior.
+    if (RECURSOS_PORTADA.every(archivo => html.includes('./' + archivo + '"'))) return respuesta;
+  }
+  throw new Error('La portada aún no corresponde a esta edición');
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
+    const portada = await descargarPortada();
     const cache = await caches.open(CACHE);
-    // La portada no lleva una huella en su nombre. Evitar que HTTP nos devuelva la antigua.
-    const rutas = ARCHIVOS.map(ruta => new Request(new URL(ruta === './' ? './?edicion=' + CACHE : ruta, self.registration.scope), {cache:'reload'}));
+    const rutas = ARCHIVOS.map(ruta => new Request(new URL(ruta, self.registration.scope), {cache:'reload'}));
     await cache.addAll(rutas);
+    await cache.put('./', portada);
   })());
 });
-self.addEventListener("message", e => { if(e.data?.type==="INSTALAR_BIBLIA_V2")e.waitUntil(self.skipWaiting()); });
+self.addEventListener('message', e => {
+  if (e.data?.type === 'INSTALAR_BIBLIA_V2') e.waitUntil(self.skipWaiting());
+  else if (e.data?.tipo === 'version-activa') e.ports[0]?.postMessage({version: EDICION});
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('biblia:v2:') && k !== CACHE).map((k) => caches.delete(k))))

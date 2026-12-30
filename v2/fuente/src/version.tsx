@@ -6,7 +6,10 @@ export { version };
 export function useVersion(ocupada: boolean) {
   const enUso = useRef(ocupada);
   enUso.current = ocupada;
-  const opciones = { nombre: 'Sagrada Biblia', version, mensaje: 'INSTALAR_BIBLIA_V2', ocupada: () => enUso.current };
+  const opciones = {
+    nombre: 'Sagrada Biblia', version, mensaje: 'INSTALAR_BIBLIA_V2', confirmarVersion: true,
+    ocupada: () => enUso.current,
+  };
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
     let vigente = true;
