@@ -342,7 +342,12 @@ export function Lector({
         </>
       ) : <div className="ph">
         <div className="kk">{l.n}</div>
-        <h1>{c === 0 ? 'Prólogo' : l.a === 'Sal' ? 'Salmo ' + c : 'Capítulo ' + c}</h1>
+        <div className="titulo-capitulo">
+          <h1>{numeroCap}</h1>
+          {ids.some(Boolean) && (
+            <a className="ir-versiculo" href={rutaVersiculos({ b, c })}>Ir a un versículo</a>
+          )}
+        </div>
       </div>}
       {error && (
         <>
@@ -362,9 +367,6 @@ export function Lector({
                 <Ico n="play" />
                 {consulta ? 'Escuchar el pasaje' : destinoV ? 'Escuchar desde el ' + destinoV : 'Escuchar el capítulo'}
               </button>
-            )}
-            {!consulta && ids.some(Boolean) && (
-              <a className="ir-versiculo" href={rutaVersiculos({ b, c })}>Ir a un versículo</a>
             )}
           </div>
           {ver && !valido && (
