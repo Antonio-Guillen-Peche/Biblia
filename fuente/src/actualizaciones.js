@@ -1,8 +1,8 @@
 // Ventana de actualización de las aplicaciones Godworker.
 /**
  * @typedef {{nombre:string, version?:string, registro?:ServiceWorkerRegistration|null,
- *   mensaje?:string, ocupada?:()=>boolean}} Opciones
- * @typedef {{clave:string|ServiceWorker, instalar:()=>Promise<void>}} Oferta
+ *   mensaje?:string, confirmarVersion?:boolean, ocupada?:()=>boolean}} Opciones
+ * @typedef {{clave:string|ServiceWorker, version?:string, instalar:()=>Promise<void>}} Oferta
  */
 const estilos = `
 #actualizar-app {
@@ -74,7 +74,6 @@ function dialogo(opciones, alCerrar) {
   const icono = buscar('.version-icono path');
   const detalle = buscar('.version-detalle');
   const nombre = buscar('.version-nombre');
-  nombre.textContent = [opciones.nombre, opciones.version].filter(Boolean).join(' · ');
   const foco = document.activeElement;
   let aplicando = false;
 
@@ -95,11 +94,12 @@ function dialogo(opciones, alCerrar) {
 
   return {
     panel,
-    pintar(estado, accion, aviso) {
+    pintar(estado, accion, aviso, version = opciones.version) {
       const [estadoTexto, explicacion, accionTexto, cierreTexto] = estados[estado];
       aplicando = estado === 'instalando';
       if (aplicando && panel.contains(document.activeElement)) titulo.focus({ preventScroll: true });
       buscar('strong').textContent = estadoTexto;
+      nombre.textContent = [opciones.nombre, version].filter(Boolean).join(' · ');
       detalle.textContent = aviso || explicacion;
       detalle.hidden = !detalle.textContent;
       x.disabled = aplicando;
@@ -152,7 +152,9 @@ function esperarDescarga(servicio, modo) {
 }
 
 function activarEnEspera(registro, servicio, tipo) {
-  if (registro.waiting !== servicio) return Promise.reject(Error('Cambió la actualización disponible'));
+  if (registro.waiting !== servicio && registro.active !== servicio) {
+    return Promise.reject(Error('Cambió la actualización disponible'));
+  }
   return new Promise((resolve, reject) => {
     const contenedor = navigator.serviceWorker;
     const limite = setTimeout(() => terminar(Error('No se pudo activar la actualización')), 15000);
@@ -166,18 +168,30 @@ function activarEnEspera(registro, servicio, tipo) {
       if (contenedor.controller === servicio) terminar();
     }
     contenedor.addEventListener('controllerchange', cambio);
-    try { servicio.postMessage({ type: tipo }); }
+    try {
+      if (registro.waiting === servicio) servicio.postMessage({ type: tipo });
+      cambio();
+    }
     catch (error) { terminar(error); }
   });
 }
 
-async function oferta(registro, mensaje) {
+async function oferta(registro, opciones, compararActiva = false) {
+  const { mensaje, confirmarVersion } = opciones;
   if (mensaje) {
-    const servicio = registro.waiting;
-    return registro.active && servicio ? {
+    const activa = registro.active;
+    if (!activa) return null;
+    const pendiente = registro.waiting;
+    if (!pendiente && (!compararActiva || !confirmarVersion || navigator.serviceWorker.controller !== activa)) return null;
+    const servicio = pendiente ?? activa;
+    const respuesta = confirmarVersion ? await consultar(servicio, { tipo: 'version-activa' }, 1500) : null;
+    const version = typeof respuesta?.version === 'string' ? respuesta.version : undefined;
+    if (!pendiente && (!version || version === opciones.version)) return null;
+    return {
       clave: servicio,
+      version,
       instalar: () => activarEnEspera(registro, servicio, mensaje),
-    } : null;
+    };
   }
   const servicio = registro.active;
   if (!servicio) return null;
@@ -185,6 +199,7 @@ async function oferta(registro, mensaje) {
   if (!datos) throw Error('El servicio de actualización no responde');
   return datos.version ? {
     clave: datos.version,
+    version: datos.version,
     async instalar() {
       if (registro.active !== servicio) throw Error('Cambió la actualización disponible');
       const respuesta = await consultar(servicio, { tipo: 'instalar-version', version: datos.version });
@@ -196,13 +211,13 @@ async function oferta(registro, mensaje) {
 async function comprobar(opciones) {
   const registro = opciones.registro ?? await navigator.serviceWorker?.getRegistration();
   if (!registro || registro.scope !== new URL('./', location.href).href) throw Error('Servicio de la aplicación no disponible');
-  const preparada = await oferta(registro, opciones.mensaje).catch(() => null);
+  const preparada = await oferta(registro, opciones).catch(() => null);
   if (preparada) return preparada;
   await registro.update();
   const descargando = registro.installing || registro.waiting;
   if (descargando) await esperarDescarga(descargando, opciones.mensaje);
   if (!registro.active) throw Error('Servicio de la aplicación no disponible');
-  return oferta(registro, opciones.mensaje);
+  return oferta(registro, opciones, true);
 }
 
 /** @param {Opciones} opciones @param {()=>void} [alCerrar] @param {Oferta} [preparada] */
@@ -215,10 +230,10 @@ export function abrirActualizaciones(opciones, alCerrar, preparada) {
     if (!actualizacion) { vista.pintar('actual'); return; }
     async function instalar() {
       if (opciones.ocupada?.()) {
-        vista.pintar('disponible', instalar, 'Detén el audio antes de actualizar la aplicación.');
+        vista.pintar('disponible', instalar, 'Detén el audio antes de actualizar la aplicación.', actualizacion.version);
         return;
       }
-      vista.pintar('instalando');
+      vista.pintar('instalando', undefined, undefined, actualizacion.version);
       try {
         await actualizacion.instalar();
         location.reload();
@@ -226,7 +241,7 @@ export function abrirActualizaciones(opciones, alCerrar, preparada) {
         if (activa()) vista.pintar('falloInstalacion', buscar);
       }
     }
-    vista.pintar('disponible', instalar);
+    vista.pintar('disponible', instalar, undefined, actualizacion.version);
   }
   function buscar() {
     vista.pintar('buscando');
@@ -253,7 +268,7 @@ export function vigilarActualizaciones(registro, opciones) {
 
   async function comprobarPendiente() {
     if (ocupada()) return;
-    const candidata = await oferta(registro, opciones.mensaje).catch(() => null);
+    const candidata = await oferta(registro, opciones, true).catch(() => null);
     if (!candidata || candidata.clave === ofrecida || ocupada()) return;
     ofrecida = candidata.clave;
     descartar = abrirActualizaciones({ ...opciones, registro }, undefined, candidata);
