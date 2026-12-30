@@ -13,7 +13,7 @@ import {
   type Capitulo,
 } from './datos';
 import { type Pasaje, type Ultimo, type Rango, igual } from './archivo';
-import { link, type Destino } from './rutas';
+import { link, rutaVersiculos, type Destino } from './rutas';
 import { Creditos, Ico } from './comun';
 import { Editor, type Verso, type Edicion } from './Pasaje';
 import type { CitaCuaderno } from './archivo';
@@ -362,6 +362,9 @@ export function Lector({
                 <Ico n="play" />
                 {consulta ? 'Escuchar el pasaje' : destinoV ? 'Escuchar desde el ' + destinoV : 'Escuchar el capítulo'}
               </button>
+            )}
+            {!consulta && ids.some(Boolean) && (
+              <a className="ir-versiculo" href={rutaVersiculos({ b, c })}>Ir a un versículo</a>
             )}
           </div>
           {ver && !valido && (

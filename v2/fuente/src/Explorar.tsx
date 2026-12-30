@@ -1,5 +1,5 @@
 import { Grupo, Interruptor } from './menus/Menus';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Ico } from './comun';
 import { plano } from './datos';
 import { evangelistas, referenciaBreve, temas, relatos, type Tema } from './itinerarios';
@@ -45,8 +45,10 @@ export function JesusMeHabla({ tema }: { tema?: Tema }) {
   );
 }
 
+let ultimaBusquedaRelatos = '';
 export function Paralelos() {
-  const [buscar, texto] = useState('');
+  const [buscar, texto] = useState(ultimaBusquedaRelatos);
+  const entrada = useRef<HTMLInputElement>(null);
   const consulta = plano(buscar).trim().split(/\s+/);
   const coincidencias = relatos.filter((r) => {
     const claves = plano([r.titulo, ...r.citas.map((c) => evangelistas[c[0]] + ' ' + referenciaBreve(c))].join(' '));
@@ -55,10 +57,18 @@ export function Paralelos() {
   return (
     <section>
       <h1 className="lh">Evangelios en paralelo</h1>
-      <label className="buscar-relato"><Ico n="buscar" />
+      <form className="sbox" role="search" aria-label="Buscar en Evangelios en paralelo" onSubmit={(e) => {
+        e.preventDefault();
+        entrada.current?.blur();
+      }}>
+        <Ico n="buscar" />
         <input type="search" aria-label="Buscar relato o evangelista" placeholder="Relato o evangelista" value={buscar}
-          onChange={(e) => texto(e.target.value)} />
-      </label>
+          ref={entrada} enterKeyHint="search" autoComplete="off"
+          onChange={(e) => {
+            ultimaBusquedaRelatos = e.target.value;
+            texto(ultimaBusquedaRelatos);
+          }} />
+      </form>
       {coincidencias.length === 0 && <p className="intro" role="status">No hay relatos que coincidan.</p>}
       <div className="list">
         {coincidencias.map(({ id, titulo, citas }) => (

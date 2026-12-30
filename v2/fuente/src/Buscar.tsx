@@ -6,6 +6,7 @@ import {
   plano,
   buscarTexto,
   versiculos,
+  type Cita,
   type Libro,
   type Resultado,
 } from './datos';
@@ -29,7 +30,8 @@ function Resaltado({ texto, palabras }: { texto: string; palabras: string[] }) {
 }
 
 /* ---------------- aplicación ---------------- */
-type Lista = { total: number; lista: Resultado[]; q: string };
+const TAMANO_PAGINA = 40;
+type Lista = { total: number; lista: Resultado[]; q: string; limite: number };
 let previa: Lista | null = null;
 function consulta() {
   try {
@@ -38,16 +40,22 @@ function consulta() {
     return '';
   }
 }
+async function comprobarVersiculos(cita: Cita) {
+  if (!cita.ver) return true;
+  const ids = versiculos(await capitulo(cita.libro, cita.cap)).map(([, etiqueta]) => idVerso(etiqueta));
+  const primero = ids.indexOf(cita.ver);
+  return primero >= 0 && ids.indexOf(cita.hasta ?? cita.ver) >= primero;
+}
 export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string }) {
   const [q, setQ] = useState(inicio ?? consulta),
-    [res, setRes] = useState(previa),
-    [limite, ampliar] = useState(40);
+    [res, setRes] = useState(previa);
   const [estado, estadoDe] = useState(''),
-    [intento, reintentar] = useState(0);
+    [intento, reintentar] = useState(0),
+    [citaValidada, validarCita] = useState('');
   const t = q.trim(),
     cita = leerCita(t),
     nombre = plano(t),
-    valida = useRef(false);
+    entrada = useRef<HTMLInputElement>(null);
   const librosAfines =
     nombre.length >= 2 && !/\d/.test(nombre)
       ? libros.flatMap((l, i) => (plano(l.n).includes(nombre) ? [i] : [])).slice(0, 6)
@@ -60,27 +68,20 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
   const explicita = !!directa || !!exacto;
   useEffect(() => {
     let vivo = true;
-    valida.current = false;
+    validarCita('');
     estadoDe('');
-    ampliar(40);
     try {
       sessionStorage.setItem('biblia:q', q);
     } catch {}
     if (!t) return;
     if (directa && cita) {
-      if (!cita.ver) {
-        valida.current = true;
-        return;
-      }
+      if (!cita.ver) return;
       estadoDe('Comprobando la cita…');
-      capitulo(cita.libro, cita.cap)
-        .then((cap) => {
+      comprobarVersiculos(cita)
+        .then((valida) => {
           if (!vivo) return;
-          const ids = versiculos(cap).map((a) => idVerso(a[1]));
-          const a = ids.indexOf(cita.ver!),
-            z = cita.hasta ? ids.indexOf(cita.hasta) : a;
-          valida.current = a >= 0 && z >= a;
-          estadoDe(valida.current ? '' : 'Revisa el versículo inicial y el final de la cita.');
+          if (valida) validarCita(t);
+          estadoDe(valida ? '' : 'Revisa el versículo inicial y el final de la cita.');
         })
         .catch(() => {
           if (vivo) estadoDe('Sin conexión. Vuelve a intentarlo.');
@@ -107,7 +108,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
       buscarTexto(t)
         .then((r) => {
           if (vivo) {
-            previa = { ...r, q: t };
+            previa = { ...r, q: t, limite: TAMANO_PAGINA };
             setRes(previa);
             estadoDe('');
           }
@@ -125,30 +126,28 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
     <>
       <form
         className="sbox"
+        role="search"
+        aria-label="Buscar en la Biblia"
         onSubmit={async (e) => {
           e.preventDefault();
-          (document.activeElement as HTMLElement)?.blur();
+          const campo = entrada.current;
+          campo?.blur();
           if (directa && cita) {
-            if (cita.ver && !valida.current) {
+            if (cita.ver && citaValidada !== t) {
               try {
-                const vs = versiculos(await capitulo(cita.libro, cita.cap)).map((a) => idVerso(a[1]));
-                const pos = vs.indexOf(cita.ver);
-                if (pos < 0 || vs.indexOf(cita.hasta || cita.ver) < pos) return;
+                if (!await comprobarVersiculos(cita)) return;
               } catch {
                 return;
               }
             }
-            if (
-              document.getElementById('consulta') &&
-              (document.getElementById('consulta') as HTMLInputElement).value === q
-            )
-              location.hash = href;
+            if (campo?.isConnected && campo.value === q) location.hash = href;
           } else if (exacto && cita) location.hash = '#/l/' + (cita.libro + 1);
         }}
       >
         <Ico n="buscar" />
         <input
           type="search"
+          ref={entrada}
           id="consulta"
           aria-label="Buscar una cita o palabra"
           placeholder="Buscar una cita o palabra"
@@ -158,10 +157,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           enterKeyHint="search"
           value={q}
           maxLength={160}
-          onChange={(e) => {
-            setQ(e.target.value);
-            window.scrollTo(0, 0);
-          }}
+          onChange={(e) => setQ(e.target.value)}
         />
         {directa && <button type="submit">Ir</button>}
       </form>
@@ -180,7 +176,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           </div>
         </>
       )}
-      {directa && cita && !estado && (
+      {directa && cita && (!cita.ver || citaValidada === t) && !estado && (
         <div className="list cita">
           <a className="row" href={href}>
             <span className="t">Ir a {referencia(libros[cita.libro], cita.cap, cita.ver, cita.hasta)}</span>
@@ -219,7 +215,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
             </p>
           )}
           <div className="list resultados">
-            {res.lista.slice(0, limite).map((r, i) => (
+            {res.lista.slice(0, res.limite).map((r, i) => (
               <a key={i} className="row" href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
                 <span className="t">
                   <b>
@@ -230,8 +226,11 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
               </a>
             ))}
           </div>
-          {res.lista.length > limite && (
-            <button className="alterno" onClick={() => ampliar((x) => x + 40)}>
+          {res.lista.length > res.limite && (
+            <button className="alterno" onClick={() => {
+              previa = { ...res, limite: res.limite + TAMANO_PAGINA };
+              setRes(previa);
+            }}>
               Ver más resultados
             </button>
           )}

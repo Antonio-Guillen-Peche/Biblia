@@ -5,7 +5,7 @@ html[data-em-teclado] body::before,
 html[data-em-teclado] header:is(.bar,#barra) {
   top:var(--em-desfase);
 }
-html[data-em-teclado="pagina"] main .sbox {
+html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) main .sbox {
   top:calc(var(--em-desfase) + var(--em-barra));
 }
 html[data-em-teclado="pagina"] :is(#root,#app)::after {
@@ -46,8 +46,14 @@ html[data-em-teclado="dialogo"] .modal-content {
 @media(min-width:650px) {
   html[data-em-teclado="dialogo"] dialog[open] {margin-block:auto}
 }
-/* El buscador también necesita espacio cuando apenas hay resultados. */
-html[data-em-teclado="pagina"] {overflow-anchor:none}
+html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) {overflow-anchor:none}
 html[data-em-teclado="pagina"] body {
   padding-top:calc(var(--em-barra) + var(--em-desfase));
+}
+html[data-teclado-busqueda] body {
+  padding-bottom:calc(var(--em-inferior) + 16px);
+}
+html[data-teclado-busqueda] :is(.tabs,.reproductor),
+html[data-teclado-busqueda] body::after {
+  visibility:hidden;
 }
