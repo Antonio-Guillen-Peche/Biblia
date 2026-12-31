@@ -5,7 +5,7 @@ html[data-em-teclado] body::before,
 html[data-em-teclado] header:is(.bar,#barra) {
   top:var(--em-desfase);
 }
-html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) main .sbox {
+html[data-em-teclado="pagina"] main .sbox {
   top:calc(var(--em-desfase) + var(--em-barra));
 }
 html[data-em-teclado="pagina"] :is(#root,#app)::after {
@@ -50,8 +50,10 @@ html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) {overflow-ancho
 html[data-em-teclado="pagina"] body {
   padding-top:calc(var(--em-barra) + var(--em-desfase));
 }
-html[data-teclado-busqueda] body {
-  padding-bottom:calc(var(--em-inferior) + 16px);
+html[data-teclado-busqueda] .pantalla-busqueda {
+  top:calc(var(--em-desfase) + var(--em-barra));
+  bottom:auto;
+  height:max(0px,calc(var(--em-visible) - var(--em-barra)));
 }
 html[data-teclado-busqueda] :is(.tabs,.reproductor),
 html[data-teclado-busqueda] body::after {

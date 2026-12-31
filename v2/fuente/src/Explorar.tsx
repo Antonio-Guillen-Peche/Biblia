@@ -2,6 +2,7 @@ import { Grupo, Interruptor } from './menus/Menus';
 import { useRef, useState } from 'react';
 import { Ico } from './comun';
 import { plano } from './datos';
+import { terminosBusqueda } from './busqueda';
 import { evangelistas, referenciaBreve, temas, relatos, type Tema } from './itinerarios';
 import { celebraciones, type Portada } from './escenas';
 
@@ -49,14 +50,13 @@ let ultimaBusquedaRelatos = '';
 export function Paralelos() {
   const [buscar, texto] = useState(ultimaBusquedaRelatos);
   const entrada = useRef<HTMLInputElement>(null);
-  const consulta = plano(buscar).trim().split(/\s+/);
+  const consulta = terminosBusqueda(buscar);
   const coincidencias = relatos.filter((r) => {
     const claves = plano([r.titulo, ...r.citas.map((c) => evangelistas[c[0]] + ' ' + referenciaBreve(c))].join(' '));
     return consulta.every((q) => claves.includes(q));
   });
   return (
-    <section>
-      <h1 className="lh">Evangelios en paralelo</h1>
+    <>
       <form className="sbox" role="search" aria-label="Buscar en Evangelios en paralelo" onSubmit={(e) => {
         e.preventDefault();
         entrada.current?.blur();
@@ -69,16 +69,19 @@ export function Paralelos() {
             texto(ultimaBusquedaRelatos);
           }} />
       </form>
-      {coincidencias.length === 0 && <p className="intro" role="status">No hay relatos que coincidan.</p>}
-      <div className="list">
-        {coincidencias.map(({ id, titulo, citas }) => (
-          <a className="row" key={id} href={'#/paralelos/' + id + '/' + citas[0][0]}>
-            <span className="t">{titulo}<small>{citas.map(([a]) => evangelistas[a]).join(' · ')}</small></span>
-            <span className="ch" />
-          </a>
-        ))}
-      </div>
-    </section>
+      <section className="lista-busqueda" key={buscar.trim()} aria-labelledby="titulo-relatos" tabIndex={0}>
+        <h1 className="lh" id="titulo-relatos">Evangelios en paralelo</h1>
+        {coincidencias.length === 0 && <p className="intro" role="status">No hay relatos que coincidan.</p>}
+        <div className="list">
+          {coincidencias.map(({ id, titulo, citas }) => (
+            <a className="row" key={id} href={'#/paralelos/' + id + '/' + citas[0][0]}>
+              <span className="t">{titulo}<small>{citas.map(([a]) => evangelistas[a]).join(' · ')}</small></span>
+              <span className="ch" />
+            </a>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 

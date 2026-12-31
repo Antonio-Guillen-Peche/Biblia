@@ -1,15 +1,15 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   capitulo,
+  buscarLibro,
   idVerso,
   leerCita,
   plano,
-  buscarTexto,
   versiculos,
   type Cita,
   type Libro,
-  type Resultado,
 } from './datos';
+import { buscarTexto, terminosBusqueda, type ResultadosBusqueda } from './busqueda';
 import { link, referencia } from './rutas';
 import { Ico } from './comun';
 const VOCALES: Record<string, string> = {
@@ -31,7 +31,7 @@ function Resaltado({ texto, palabras }: { texto: string; palabras: string[] }) {
 
 /* ---------------- aplicación ---------------- */
 const TAMANO_PAGINA = 40;
-type Lista = { total: number; lista: Resultado[]; q: string; limite: number };
+type Lista = ResultadosBusqueda & { q: string; limite: number };
 let previa: Lista | null = null;
 function consulta() {
   try {
@@ -62,9 +62,8 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
       : [];
   const href = cita ? link({ b: cita.libro, c: cita.cap, ver: cita.ver, hasta: cita.hasta }) : '';
   const directa = cita && /\d/.test(t.replace(/^[1-3]\s*(?=\D)/, ''));
-  const exacto =
-    cita && !directa && [libros[cita.libro].a, libros[cita.libro].n].some((x) => plano(x) === nombre);
-  const palabras = nombre.split(/\s+/).filter((p) => p.length > 1);
+  const exacto = cita && !directa && buscarLibro(t, false) >= 0;
+  const palabras = terminosBusqueda(t);
   const explicita = !!directa || !!exacto;
   useEffect(() => {
     let vivo = true;
@@ -149,8 +148,8 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           type="search"
           ref={entrada}
           id="consulta"
-          aria-label="Buscar una cita o palabra"
-          placeholder="Buscar una cita o palabra"
+          aria-label="Buscar una cita, palabra o pasaje"
+          placeholder="Cita, palabra o pasaje"
           autoCorrect="off"
           autoComplete="off"
           spellCheck={false}
@@ -161,81 +160,101 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
         />
         {directa && <button type="submit">Ir</button>}
       </form>
-      {!t && (
-        <>
-          <h2 className="lh">Buscar en la Biblia</h2>
-          <p className="intro">Escribe una cita, el nombre de un libro o unas palabras.</p>
-          <div className="list ejemplos">
-            {['Jn 3,16', 'Mt 5,3-12', 'Salmos', 'misericordia'].map((z) => (
-              <button className="row" key={z} onClick={() => setQ(z)}>
-                <Ico n="buscar" />
-                <span className="t">{z}</span>
-                <span className="ch" />
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {directa && cita && (!cita.ver || citaValidada === t) && !estado && (
-        <div className="list cita">
-          <a className="row" href={href}>
-            <span className="t">Ir a {referencia(libros[cita.libro], cita.cap, cita.ver, cita.hasta)}</span>
-            <span className="ch" />
-          </a>
-        </div>
-      )}
-      {!directa && (librosAfines.length > 0 || cita) && (
-        <div className="list cita">
-          {Array.from(new Set([...(cita ? [cita.libro] : []), ...librosAfines])).map((i) => (
-            <a key={i} className="row" href={'#/l/' + (i + 1)}>
-              <span className="n">{libros[i].a}</span>
-              <span className="t">{libros[i].n}</span>
+      <div className="lista-busqueda" key={t} role="region" aria-label="Resultados de búsqueda" tabIndex={0}>
+        {!t && (
+          <>
+            <h2 className="lh">Buscar en la Biblia</h2>
+            <p className="intro">Busca por cita, libro, palabras o nombre de un pasaje.</p>
+            <div className="list ejemplos">
+              {['Jn 3,16', 'Hijo pródigo', 'Salmos', 'misericordia'].map((z) => (
+                <button className="row" key={z} onClick={() => setQ(z)}>
+                  <Ico n="buscar" />
+                  <span className="t">{z}</span>
+                  <span className="ch" />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {directa && cita && (!cita.ver || citaValidada === t) && !estado && (
+          <div className="list cita">
+            <a className="row" href={href}>
+              <span className="t">Ir a {referencia(libros[cita.libro], cita.cap, cita.ver, cita.hasta)}</span>
               <span className="ch" />
             </a>
-          ))}
-        </div>
-      )}
-      {estado && (
-        <p role="status" className="intro">
-          {estado}
-        </p>
-      )}
-      {estado.startsWith('Sin conexión') && (
-        <button className="alterno" onClick={() => reintentar((x) => x + 1)}>
-          Reintentar
-        </button>
-      )}
-      {!explicita && !estado && res && res.q === t && (
-        <>
-          {(res.total > 0 || (!librosAfines.length && !cita)) && (
-            <p className="lh" role="status">
-              {res.total === 0
-                ? 'Sin resultados para «' + t + '»'
-                : res.total + (res.total === 1 ? ' versículo' : ' versículos')}
-            </p>
-          )}
-          <div className="list resultados">
-            {res.lista.slice(0, res.limite).map((r, i) => (
-              <a key={i} className="row" href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
-                <span className="t">
-                  <b>
-                    {libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}
-                  </b>{' '}
-                  <Resaltado texto={r.texto} palabras={palabras} />
-                </span>
+          </div>
+        )}
+        {!directa && (librosAfines.length > 0 || cita) && (
+          <div className="list cita">
+            {Array.from(new Set([...(cita ? [cita.libro] : []), ...librosAfines])).map((i) => (
+              <a key={i} className="row" href={'#/l/' + (i + 1)}>
+                <span className="n">{libros[i].a}</span>
+                <span className="t">{libros[i].n}</span>
+                <span className="ch" />
               </a>
             ))}
           </div>
-          {res.lista.length > res.limite && (
-            <button className="alterno" onClick={() => {
-              previa = { ...res, limite: res.limite + TAMANO_PAGINA };
-              setRes(previa);
-            }}>
-              Ver más resultados
-            </button>
-          )}
-        </>
-      )}
+        )}
+        {estado && (
+          <p role="status" className="intro">
+            {estado}
+          </p>
+        )}
+        {estado.startsWith('Sin conexión') && (
+          <button className="alterno" onClick={() => reintentar((x) => x + 1)}>
+            Reintentar
+          </button>
+        )}
+        {!explicita && !estado && res && res.q === t && (
+          <>
+            {res.pasajes.length > 0 && (
+              <section>
+                <h2 className="lh">Pasajes</h2>
+                <div className="list">
+                  {res.pasajes.slice(0, res.limite).map((pasaje) => (
+                    <a className="row" key={[pasaje.libro, pasaje.cap, pasaje.ver].join('/')}
+                      href={link({ b: pasaje.libro, c: pasaje.cap, ver: pasaje.ver })}>
+                      <span className="t">
+                        <Resaltado texto={pasaje.titulo} palabras={palabras} />
+                        <small>{referencia(libros[pasaje.libro], pasaje.cap, pasaje.ver)}</small>
+                      </span>
+                      <span className="ch" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+            {!res.pasajes.length && !res.versiculos.length && !librosAfines.length && !cita && (
+              <p className="lh" role="status">Sin resultados para «{t}»</p>
+            )}
+            {res.versiculos.length > 0 && (
+              <>
+                <p className="lh" role="status">
+                  {res.versiculos.length} {res.versiculos.length === 1 ? 'versículo' : 'versículos'}
+                </p>
+                <div className="list resultados">
+                  {res.versiculos.slice(0, res.limite).map((r, i) => (
+                    <a key={i} className="row" href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
+                      <span className="t">
+                        <b>{libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}</b>{' '}
+                        <Resaltado texto={r.texto} palabras={palabras} />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+            {Math.max(res.pasajes.length, res.versiculos.length) > res.limite && (
+              <button className="alterno" onClick={() => {
+                previa = { ...res, limite: res.limite + TAMANO_PAGINA };
+                setRes(previa);
+              }}>
+                Ver más resultados
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </>
   );
 }

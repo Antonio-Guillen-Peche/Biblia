@@ -48,8 +48,9 @@ export function adaptarTeclado(marcoFijo = false) {
       anchoBase = innerWidth
       altoBase = innerHeight
     }
-    const alto = vv.height
-    const y = Math.max(0, vv.offsetTop)
+    const alto = busqueda ? Math.round(vv.height) : vv.height
+    const desfase = Math.max(0, vv.offsetTop)
+    const y = busqueda ? Math.round(desfase) : desfase
     const recorte = Math.max(0, window.innerHeight - alto)
     const tecladoVisible = Math.max(recorte, altoBase - alto) >= 80
     const obstruido = y >= 0.5 || (cuaderno || busqueda ? tecladoVisible : recorte >= 1)

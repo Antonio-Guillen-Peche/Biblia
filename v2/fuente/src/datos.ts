@@ -154,15 +154,15 @@ const EXTRA: Record<string, string[]> = {
   Jds: ['jud', 'judas'],
   Ap: ['apo', 'apocalipsis'],
 };
-const clave = (s: string) => plano(s).replace(/[\s.]/g, '');
+const clave = (s: string) => plano(s).trim().replace(/^san(?:to|ta)?\s+/, '').replace(/[\s.]/g, '');
 
 // Busca un libro por nombre o abreviatura. Devuelve su posición o -1.
-export function buscarLibro(texto: string): number {
+export function buscarLibro(texto: string, parcial = true): number {
   const k = clave(texto);
   if (!k) return -1;
   const exacto = indice.findIndex((l) => [l.a, l.n, ...(EXTRA[l.a] || [])].some((x) => clave(x) === k));
   if (exacto >= 0) return exacto;
-  return k.length >= 3 ? indice.findIndex((l) => clave(l.n).startsWith(k)) : -1;
+  return parcial && k.length >= 3 ? indice.findIndex((l) => clave(l.n).startsWith(k)) : -1;
 }
 
 export const idVerso = (s: string) => s.match(/^\d+[a-z]{0,2}/i)?.[0].toLowerCase() || '';
@@ -171,8 +171,9 @@ export type Cita = { libro: number; cap: number; ver?: string; hasta?: string };
 export function leerCita(texto: string): Cita | null {
   const m = texto
     .trim()
+    .replace(/\b(?:cap[ií]tulo|cap\.?|vers[ií]culos?)\s+(?=\d)/gi, '')
     .match(
-      /^([1-3]?\s*[^\d\s,:.][^\d,:]*?)\.?\s*(\d+)?(?:\s*[,:.]\s*(\d+[a-z]{0,2})(?:\s*[-–—]\s*(\d+[a-z]{0,2}))?)?\s*$/i,
+      /^([1-3]?\s*[^\d\s,:.][^\d,:]*?)\.?\s*(\d+)?(?:(?:\s*[,:.]\s*|\s+)(\d+[a-z]{0,2})(?:\s*[-–—]\s*(\d+[a-z]{0,2}))?)?\s*$/i,
     );
   if (!m) return null;
   const libro = buscarLibro(m[1]);
@@ -181,33 +182,4 @@ export function leerCita(texto: string): Cita | null {
   const cap = m[2] ? +m[2] : primerCap(l);
   if (cap > l.c || cap < primerCap(l)) return null;
   return { libro, cap, ver: m[3]?.toLowerCase(), hasta: m[4]?.toLowerCase() };
-}
-
-export type Resultado = { libro: number; cap: number; ver: string; etq: string; texto: string };
-
-// Busca palabras en toda la Biblia. Todas las palabras deben estar en el versículo.
-export async function buscarTexto(
-  consulta: string,
-  max = Infinity,
-): Promise<{ lista: Resultado[]; total: number }> {
-  const palabras = plano(consulta)
-    .split(/\s+/)
-    .filter((p) => p.length > 1);
-  if (!palabras.length) return { lista: [], total: 0 };
-  const todos = await Promise.all(indice.map((_, i) => cargarLibro(i)));
-  const lista: Resultado[] = [];
-  let total = 0;
-  todos.forEach((caps, libro) => {
-    caps.forEach((c, k) => {
-      for (const [ver, etq, texto] of versiculos(c)) {
-        const p = plano(texto);
-        if (palabras.every((w) => p.includes(w))) {
-          total++;
-          if (lista.length < max)
-            lista.push({ libro, cap: k + (indice[libro].pr ? 0 : 1), ver: idVerso(etq), etq, texto });
-        }
-      }
-    });
-  });
-  return { lista, total };
 }
