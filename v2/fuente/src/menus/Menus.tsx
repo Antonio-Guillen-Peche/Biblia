@@ -3,6 +3,7 @@ import './menus.css';
 
 const trazos = {
   libro: 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
+  portada: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M16 8h.01',
   voz: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
   copia: 'M8 3h12v14h-4m0-10H4v14h12z',
   actualizar: 'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6m6 4a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
@@ -148,19 +149,23 @@ export function Interruptor({ texto, detalle, activo, cambiar }: {
   </label>;
 }
 
-export function AjustesLectura({ letra, voz, tituloVoz='Interlineado y voz', copias, actualizar, instalar, version, children }: {
-  letra:Accion; voz:Accion; tituloVoz?:string; copias?:Accion; actualizar?:Accion; instalar?:Accion;
-  version:string; children?:ReactNode;
+export function AjustesLectura({ letra, voz, tituloVoz='Interlineado y voz', portada, copias, actualizar, instalar, version }: {
+  letra:Accion; voz:Accion; tituloVoz?:string; portada?:Accion; copias?:Accion; actualizar?:Accion; instalar?:Accion;
+  version:string;
 }) {
   return <div className="em-menu em-ajustes">
     <Grupo titulo="Lectura">
       <Fila icono="libro" texto="Letra y fondo" abrir={letra}/>
       <Fila icono="voz" texto={tituloVoz} abrir={voz}/>
-      {copias && <Fila icono="copia" texto="Copias de seguridad" abrir={copias}/>}
-      {actualizar && <Fila icono="actualizar" texto="Buscar actualizaciones" abrir={actualizar}/>}
-      {instalar && <Fila icono="instalar" texto="Instalación y uso sin conexión" abrir={instalar}/>}
+      {portada && <Fila icono="portada" texto="Portada" abrir={portada}/>}
     </Grupo>
+    {(copias || actualizar || instalar) && (
+      <Grupo titulo="Aplicación">
+        {copias && <Fila icono="copia" texto="Copias de seguridad" abrir={copias}/>}
+        {actualizar && <Fila icono="actualizar" texto="Buscar actualizaciones" abrir={actualizar}/>}
+        {instalar && <Fila icono="instalar" texto="Instalación y uso sin conexión" abrir={instalar}/>}
+      </Grupo>
+    )}
     <p className="em-pie">Versión {version}</p>
-    {children}
   </div>;
 }

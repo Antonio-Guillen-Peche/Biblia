@@ -13,10 +13,12 @@ export type Destino = Punto & { consulta?: Consulta; ver?: string; hasta?: strin
 export type RutaCuadernos = { v: 'cuadernos'; id?: string; modo?: 'nuevo' | 'editar' };
 export const rutaCuadernos = '#/cuadernos';
 export const rutaCuaderno = (id: string) => rutaCuadernos + '/' + id;
+export const rutaPortada = '#/ajustes/portada';
 export type Ruta =
   | { v: 'inicio' | 'guardados' | 'buscar'; q?: string }
   | { v: 'libros'; filtro?: 'AT' | 'NT' | 'todos' }
-  | { v: 'ajustes' | 'paralelos' }
+  | { v: 'ajustes'; seccion?: 'portada' }
+  | { v: 'paralelos' }
   | RutaCuadernos
   | { v: 'jesus'; tema?: Tema }
   | { v: 'libro'; b: number }
@@ -46,7 +48,7 @@ export function leerRuta(): Ruta {
     return { v: 'cuadernos', id, modo: id && p[2] === 'editar' ? 'editar' : undefined };
   }
   if (p[0] === 'buscar') return { v: 'buscar' };
-  if (p[0] === 'ajustes') return { v: 'ajustes' };
+  if (p[0] === 'ajustes') return { v: 'ajustes', seccion: p[1] === 'portada' ? 'portada' : undefined };
   const pasaje = (consulta: Consulta): Ruta => ({ v: 'cap', ...destinoCita(consulta.cita), consulta });
   if (p[0] === 'escena') {
     const d = escenas.find((e) => e.id === p[1]);

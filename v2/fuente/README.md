@@ -1,4 +1,4 @@
-# Sagrada Biblia 2.0.15
+# Sagrada Biblia 2.0.16
 
 [Abrir Sagrada Biblia](https://antonio-guillen-peche.github.io/Biblia/v2/)
 
@@ -8,7 +8,7 @@ El menú inferior permite cambiar de sección con un toque o arrastrando la pest
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 
-En **Ajustes → Menús emergentes → Desenfocar el fondo** se puede volver al oscurecimiento anterior. Esta preferencia queda guardada en el dispositivo y respeta las opciones del sistema de reducir el movimiento y la transparencia.
+En **Ajustes → Portada** se configura la lectura sugerida de Inicio según la hora del día y las solemnidades. El desenfoque de los menús aplica la preferencia guardada y la opción de reducir transparencia del dispositivo.
 
 Al probar el desenfoque revisar Aa, voz, copias, actualización y la edición de un pasaje en lectura normal y en pantalla completa. Comprobar que al cerrar se conserva el punto de lectura. La rama `respaldo/biblia-2.0.1-antes-del-ajuste-superior` conserva la versión anterior.
 
