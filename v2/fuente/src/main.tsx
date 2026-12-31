@@ -234,7 +234,10 @@ function Biblia({ libros }: { libros: Libro[] }) {
     const cambio = (e: HashChangeEvent) => {
       const anterior = new URL(e.oldURL).hash;
       const r = leerRuta();
-      if (['#/buscar', '#/paralelos', rutaCuadernos].includes(anterior) || anterior.startsWith(rutaCuadernos + '/')) {
+      const lista = contenido.current?.querySelector('.lista-busqueda');
+      if (lista) {
+        desplazamientos.current.set(anterior, lista.scrollTop);
+      } else if (anterior === rutaCuadernos || anterior.startsWith(rutaCuadernos + '/')) {
         desplazamientos.current.set(anterior, window.scrollY);
       }
       if (r.v === 'libro' && anterior === '#/buscar') libroDesdeBuscar.current = r.b;
@@ -267,7 +270,10 @@ function Biblia({ libros }: { libros: Libro[] }) {
   // Los tres filtros de Libros comparten pantalla, foco y posición de desplazamiento.
   const clave = ruta.v === 'libros' ? '#/libros' : location.hash || '#/';
   useLayoutEffect(() => {
-    window.scrollTo(0, desplazamientos.current.get(clave) ?? 0);
+    const guardado = desplazamientos.current.get(clave) ?? 0;
+    const lista = contenido.current?.querySelector('.lista-busqueda');
+    window.scrollTo(0, lista ? 0 : guardado);
+    if (lista) lista.scrollTop = guardado;
   }, [clave]);
   usePaso(contenido, ruta, (desde, hasta) => {
     const accion = intencion.current;
@@ -469,7 +475,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
         cita={citaCuaderno} cuadernos={cuadernos} actualizar={actualizarCuadernos}
         cerrar={() => elegirCuaderno(null)} avisar={avisar}
       />}
-      <main ref={contenido} key={clave} data-vista={ruta.v}>
+      <main ref={contenido} key={clave} data-vista={ruta.v}
+        className={ruta.v === 'buscar' || ruta.v === 'paralelos' ? 'pantalla-busqueda' : undefined}>
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
         {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
           copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
