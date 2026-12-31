@@ -1,32 +1,21 @@
-import { useLayoutEffect, useState } from 'react';
-import { tomar, guardar } from '../archivo';
-import { Grupo, Interruptor } from './Menus';
+import { useLayoutEffect } from 'react';
+import { tomar } from '../archivo';
 import './desenfoque.css';
 
 const compatible = CSS.supports('selector(:has(dialog[open]))') && CSS.supports('filter', 'blur(8px)');
 const transparencia = matchMedia('(prefers-reduced-transparency: reduce)');
 
 // Se monta con la app para que también cubra los diálogos abiertos fuera de Ajustes.
-export function useAjusteMenus() {
-  const [activo, activar] = useState(() => tomar<boolean>('desenfoqueMenus', true));
-  const [reducir, actualizar] = useState(transparencia.matches);
-  useLayoutEffect(() => {
-    const cambio = () => actualizar(transparencia.matches);
-    transparencia.addEventListener('change', cambio);
-    return () => transparencia.removeEventListener('change', cambio);
-  }, []);
+export function useDesenfoqueMenus() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
-    raiz.toggleAttribute('data-em-desenfoque', compatible && activo && !reducir);
-    return () => raiz.removeAttribute('data-em-desenfoque');
-  }, [activo, reducir]);
-  if (!compatible) return null;
-  return (
-    <Grupo titulo="Menús emergentes">
-      <Interruptor texto="Desenfocar el fondo" activo={activo}
-        cambiar={valor => { activar(valor); guardar('desenfoqueMenus', valor); }}
-        detalle={reducir ? 'El dispositivo tiene activada la opción de reducir transparencia.'
-          : 'Si lo desactivas, el fondo se oscurecerá como antes.'}/>
-    </Grupo>
-  );
+    const activo = tomar<boolean>('desenfoqueMenus', true);
+    const aplicar = () => raiz.toggleAttribute('data-em-desenfoque', compatible && activo && !transparencia.matches);
+    aplicar();
+    transparencia.addEventListener('change', aplicar);
+    return () => {
+      transparencia.removeEventListener('change', aplicar);
+      raiz.removeAttribute('data-em-desenfoque');
+    };
+  }, []);
 }

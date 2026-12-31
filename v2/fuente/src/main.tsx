@@ -21,7 +21,7 @@ import './esencial.css';
 import './cuaderno.css';
 import './borde-ios.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
-import { useAjusteMenus } from './menus/Desenfoque';
+import { useDesenfoqueMenus } from './menus/Desenfoque';
 import { usePaso, type Paso } from './menus/Transiciones';
 import { MenuCristal } from './menus/MenuCristal';
 import { Inicio, nombreLibro } from './Inicio';
@@ -55,7 +55,7 @@ import { Lector } from './Lector';
 import { Copias } from './Copias.jsx';
 import { PanelAa, OpcionesVoz } from './Ajustes';
 import { useVersion, version } from './version';
-import { leerRuta, link, rutaCuaderno, rutaCuadernos } from './rutas';
+import { leerRuta, link, rutaCuaderno, rutaCuadernos, rutaPortada } from './rutas';
 import { Cuadernos, AccesoCuadernos, ElegirCuaderno } from './Cuadernos';
 
 const raiz = document.getElementById('root')!;
@@ -139,7 +139,7 @@ function App() {
 type Panel = 'aa' | 'voz' | 'copias' | null;
 function Biblia({ libros }: { libros: Libro[] }) {
   const [ruta, navegar] = useState(leerRuta);
-  const ajusteMenus = useAjusteMenus();
+  useDesenfoqueMenus();
   const contenido = useRef<HTMLElement>(null);
   const desplazamientos = useRef(new Map<string, number>());
   const libroDesdeBuscar = useRef<number | null>(null);
@@ -286,6 +286,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     if (desde.v === 'cap' && hasta.v === 'versiculos') return 'forward';
     if (hasta.v === 'inicio' || desde.v === 'cap' || desde.v === 'introduccion' ||
         (desde.v === 'libro' && hasta.v === 'libros') ||
+        (desde.v === 'ajustes' && desde.seccion === 'portada' && hasta.v === 'ajustes' && !hasta.seccion) ||
         (desde.v === 'cuadernos' && (hasta.v === 'guardados' ||
           (hasta.v === 'cuadernos' && !hasta.modo && (desde.modo || !hasta.id)))) ||
         (desde.v === 'jesus' && desde.tema && hasta.v === 'jesus' && !hasta.tema)) return 'back';
@@ -376,6 +377,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     });
   }
   const seleccionado = esCap && marcas.some((m) => igual(m, ruta));
+  const ajustesPortada = ruta.v === 'ajustes' && ruta.seccion === 'portada';
   const listaCuadernos = ruta.v === 'cuadernos' && !ruta.id && !ruta.modo;
   const tituloCuadernos = ruta.v === 'cuadernos' && (
     ruta.modo === 'nuevo' ? 'Nuevo cuaderno' :
@@ -384,10 +386,11 @@ function Biblia({ libros }: { libros: Libro[] }) {
   );
   const titulo = esCap || ruta.v === 'introduccion'
     ? nombreLibro(l!)
-    : tituloCuadernos || ({ libro: 'Capítulos', versiculos: 'Versículos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
+    : ajustesPortada ? 'Portada' : tituloCuadernos || ({ libro: 'Capítulos', versiculos: 'Versículos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
         jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '', cuadernos: 'Cuadernos' })[ruta.v];
   const atras = esCap
     ? ruta.consulta?.atras || previa || '#/l/' + (ruta.b + 1)
+    : ajustesPortada ? '#/ajustes'
     : ruta.v === 'cuadernos' ? listaCuadernos ? '#/guardados'
       : ruta.modo === 'editar' && ruta.id ? rutaCuaderno(ruta.id) : rutaCuadernos
     : ruta.v === 'introduccion' ? '#/l/' + (ruta.b + 1)
@@ -478,11 +481,13 @@ function Biblia({ libros }: { libros: Libro[] }) {
       <main ref={contenido} key={clave} data-vista={ruta.v}
         className={ruta.v === 'buscar' || ruta.v === 'paralelos' ? 'pantalla-busqueda' : undefined}>
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
-        {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
-          copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
-          {ajusteMenus}
+        {ruta.v === 'ajustes' && (ajustesPortada ? (
           <AjustesPortada opciones={aj.portada} cambiar={(portada) => cambiar({ portada })} />
-        </AjustesLectura>}
+        ) : (
+          <AjustesLectura letra={() => abrir('aa')} voz={() => abrir('voz')}
+            portada={() => { location.hash = rutaPortada; }} copias={() => abrir('copias')}
+            actualizar={actualizar} version={version} />
+        ))}
         {ruta.v === 'jesus' && <JesusMeHabla tema={ruta.tema} />}
         {ruta.v === 'paralelos' && <Paralelos />}
         {ruta.v === 'libros' && <Libros libros={libros} filtro={ruta.filtro} />}

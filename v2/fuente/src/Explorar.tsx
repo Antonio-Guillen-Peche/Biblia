@@ -86,8 +86,8 @@ export function AjustesPortada({
 }: { opciones: Portada; cambiar: (v: Portada) => void }) {
   const { porHora, especiales, ocultas } = opciones;
   return (
-    <section className="preferencias">
-      <Grupo titulo="Portada">
+    <section className="preferencias em-ajustes">
+      <Grupo titulo="Lectura sugerida">
         <Interruptor texto="Según la hora del día" activo={porHora}
           detalle="Al desactivarlo, la lectura sugerida será la llamada de Simón y Andrés."
           cambiar={porHora => cambiar({ ...opciones, porHora })}/>
