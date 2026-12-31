@@ -1,8 +1,7 @@
 import { Grupo, Interruptor } from './menus/Menus';
 import { useRef, useState } from 'react';
 import { Ico } from './comun';
-import { plano } from './datos';
-import { terminosBusqueda } from './busqueda';
+import { buscarEnTextos } from './busqueda';
 import { evangelistas, referenciaBreve, temas, relatos, type Tema } from './itinerarios';
 import { celebraciones, type Portada } from './escenas';
 
@@ -50,11 +49,8 @@ let ultimaBusquedaRelatos = '';
 export function Paralelos() {
   const [buscar, texto] = useState(ultimaBusquedaRelatos);
   const entrada = useRef<HTMLInputElement>(null);
-  const consulta = terminosBusqueda(buscar);
-  const coincidencias = relatos.filter((r) => {
-    const claves = plano([r.titulo, ...r.citas.map((c) => evangelistas[c[0]] + ' ' + referenciaBreve(c))].join(' '));
-    return consulta.every((q) => claves.includes(q));
-  });
+  const coincidencias = buscarEnTextos(relatos, buscar, relato =>
+    [relato.titulo, ...relato.citas.map(cita => evangelistas[cita[0]] + ' ' + referenciaBreve(cita))].join(' '));
   return (
     <>
       <form className="sbox" role="search" aria-label="Buscar en Evangelios en paralelo" onSubmit={(e) => {

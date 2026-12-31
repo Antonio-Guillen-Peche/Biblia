@@ -9,24 +9,46 @@ import {
   type Cita,
   type Libro,
 } from './datos';
-import { buscarTexto, terminosBusqueda, type ResultadosBusqueda } from './busqueda';
+import { buscarTexto, terminosBusqueda, variantesDePalabra, type ResultadoBusqueda, type ResultadosBusqueda } from './busqueda';
 import { link, referencia } from './rutas';
 import { Ico } from './comun';
-const VOCALES: Record<string, string> = {
-  a: '[aáà]',
-  e: '[eéè]',
-  i: '[iíï]',
-  o: '[oóò]',
-  u: '[uúü]',
-  n: '[nñ]',
-};
-function Resaltado({ texto, palabras }: { texto: string; palabras: string[] }) {
-  if (!palabras.length) return <>{texto}</>;
-  const patron = palabras
-    .map((p) => [...p].map((c) => VOCALES[c] || c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(''))
-    .join('|');
-  const partes = texto.split(new RegExp(`(${patron})`, 'gi'));
-  return <>{partes.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</>;
+function Resaltado({ texto, formas }: { texto: string; formas: Set<string> }) {
+  const partes = texto.split(/([\p{L}\p{N}\u00ad]+)/gu);
+  return <>{partes.map((parte, i) => formas.has(plano(parte.replace(/\u00ad/g, '')))
+    ? <mark key={i}>{parte}</mark>
+    : parte)}</>;
+}
+
+function GrupoResultados({ titulo, lista, libros, formas }: {
+  titulo: string; lista: ResultadoBusqueda[]; libros: Libro[]; formas: Set<string>;
+}) {
+  if (!lista.length) return null;
+  return (
+    <section>
+      <h2 className="lh" role="status">{titulo}</h2>
+      <div className="list resultados">
+        {lista.map((r, i) => (
+          <a className="row" key={[r.tipo, r.libro, r.cap, r.ver, i].join('/')}
+            href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
+            <span className="t">
+              {r.tipo === 'pasaje' ? (
+                <>
+                  <strong><Resaltado texto={r.titulo} formas={formas} /></strong>
+                  <small>{referencia(libros[r.libro], r.cap, r.ver)}</small>
+                </>
+              ) : (
+                <>
+                  <b>{libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}</b>{' '}
+                  <Resaltado texto={r.texto} formas={formas} />
+                </>
+              )}
+            </span>
+            {r.tipo === 'pasaje' && <span className="ch" />}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /* ---------------- aplicación ---------------- */
@@ -207,44 +229,14 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
         )}
         {!explicita && !estado && res && res.q === t && (
           <>
-            {res.pasajes.length > 0 && (
-              <section>
-                <h2 className="lh">Pasajes</h2>
-                <div className="list">
-                  {res.pasajes.slice(0, res.limite).map((pasaje) => (
-                    <a className="row" key={[pasaje.libro, pasaje.cap, pasaje.ver].join('/')}
-                      href={link({ b: pasaje.libro, c: pasaje.cap, ver: pasaje.ver })}>
-                      <span className="t">
-                        <Resaltado texto={pasaje.titulo} palabras={palabras} />
-                        <small>{referencia(libros[pasaje.libro], pasaje.cap, pasaje.ver)}</small>
-                      </span>
-                      <span className="ch" />
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
-            {!res.pasajes.length && !res.versiculos.length && !librosAfines.length && !cita && (
+            {!res.exactos.length && !res.variantes.length && !librosAfines.length && !cita && (
               <p className="lh" role="status">Sin resultados para «{t}»</p>
             )}
-            {res.versiculos.length > 0 && (
-              <>
-                <p className="lh" role="status">
-                  {res.versiculos.length} {res.versiculos.length === 1 ? 'versículo' : 'versículos'}
-                </p>
-                <div className="list resultados">
-                  {res.versiculos.slice(0, res.limite).map((r, i) => (
-                    <a key={i} className="row" href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
-                      <span className="t">
-                        <b>{libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}</b>{' '}
-                        <Resaltado texto={r.texto} palabras={palabras} />
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </>
-            )}
-            {Math.max(res.pasajes.length, res.versiculos.length) > res.limite && (
+            <GrupoResultados titulo={res.exactos.length === 1 ? '1 coincidencia exacta' : res.exactos.length + ' coincidencias exactas'}
+              lista={res.exactos.slice(0, res.limite)} libros={libros} formas={new Set(palabras)} />
+            <GrupoResultados titulo="Variantes" lista={res.variantes.slice(0, Math.max(0, res.limite - res.exactos.length))}
+              libros={libros} formas={new Set(palabras.flatMap(palabra => [palabra, ...variantesDePalabra(palabra)]))} />
+            {res.exactos.length + res.variantes.length > res.limite && (
               <button className="alterno" onClick={() => {
                 previa = { ...res, limite: res.limite + TAMANO_PAGINA };
                 setRes(previa);
