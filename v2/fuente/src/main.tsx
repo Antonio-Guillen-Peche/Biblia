@@ -20,6 +20,7 @@ import './explorar.css';
 import './esencial.css';
 import './cuaderno.css';
 import './borde-ios.js';
+import './arrastre.js';
 import { seguirTemaSistema } from './tema-sistema.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
 import { useDesenfoqueMenus } from './menus/Desenfoque';
