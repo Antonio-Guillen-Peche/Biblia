@@ -30,7 +30,7 @@ const ICONOS: Record<string, string> = {
   reducir: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
   papelera: 'M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6',
   nota: 'M13 4H4v16h16v-9M9 15l1-4L19 2l3 3-9 9z',
-  compartir: 'M8 9H4v12h16V9h-4M12 15V2m-5 5l5-5 5 5',
+  compartir: 'M14.5 5.5l6 6-6 6M20 11.5h-7.5A8.5 8.5 0 0 0 4 20',
   visto: 'M4 13l5 5L20 6',
   copia: 'M8 3h12v14h-4m0-10H4v14h12z',
   sonido: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
