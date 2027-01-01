@@ -386,7 +386,20 @@ button.row {
   display: flex;
   align-items: center;
   padding: 12px 0;
-  background: var(--paper);
+  isolation: isolate;
+}
+/* Detrás del buscador se prolonga el fondo de la página, con sus colores:
+   la lista queda tapada al desplazarse y no se ve ningún recuadro. */
+.sbox::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(var(--bar) + 76px);
+  pointer-events: none;
+  background: var(--luz, linear-gradient(transparent, transparent)), linear-gradient(var(--paper), var(--paper));
+  -webkit-mask-image: linear-gradient(black calc(100% - 14px), transparent);
+  mask-image: linear-gradient(black calc(100% - 14px), transparent);
 }
 .sbox svg {
   position: absolute;
