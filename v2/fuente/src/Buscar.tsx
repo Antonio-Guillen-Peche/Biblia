@@ -144,10 +144,9 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
     };
   }, [q, intento]);
   return (
-    <div data-buscador="">
+    <>
       <form
         className="sbox"
-        data-buscador-campo=""
         role="search"
         aria-label="Buscar en la Biblia"
         onSubmit={async (e) => {
@@ -183,7 +182,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
         />
         {directa && <button type="submit">Ir</button>}
       </form>
-      <div data-buscador-resultados="" role="region" aria-label="Resultados de búsqueda">
+      <div className="lista-busqueda" key={t} role="region" aria-label="Resultados de búsqueda" tabIndex={0}>
         {!t && (
           <>
             <h2 className="lh">Buscar en la Biblia</h2>
@@ -248,6 +247,6 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           </>
         )}
       </div>
-    </div>
+    </>
   );
 }

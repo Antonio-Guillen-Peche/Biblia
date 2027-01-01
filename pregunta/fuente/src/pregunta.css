@@ -80,7 +80,3 @@ html.justificado .pq-texto {text-align:justify;hyphens:auto;-webkit-hyphens:auto
 @media(max-width:355px) {.bar .marca {font-size:17px}}
 .pq-buscando {margin-top:24px;animation:pq-sale .3s .35s both}
 @keyframes pq-sale {from {opacity:0}}
-
-/* En el móvil las sugerencias solo se ven con el buscador abierto. */
-@media (pointer:coarse) {.pq-form:not([popover]) .pq-sugerencias {display:none}}
-.pq-form:not([popover]) .pq-envia {display:none}

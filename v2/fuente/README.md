@@ -1,4 +1,4 @@
-# Sagrada Biblia 2.2.0
+# Sagrada Biblia 2.1.7
 
 [Abrir Sagrada Biblia](https://antonio-guillen-peche.github.io/Biblia/v2/)
 

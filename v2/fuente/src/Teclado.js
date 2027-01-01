@@ -9,10 +9,12 @@ export function adaptarTeclado(marcoFijo = false) {
   const selector = 'textarea,input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number]),[contenteditable=true]'
   let cuadro = 0, revisar = false, sesion = false, altoAnterior = 0
   let cuaderno = false, reposo = 0, anchoBase = innerWidth, altoBase = innerHeight
+  let busqueda = false
   const escribe = campo => campo?.matches?.(selector) && !campo.readOnly
   function quitar() {
     clearTimeout(reposo)
     raiz.removeAttribute('data-teclado-cuaderno')
+    raiz.removeAttribute('data-teclado-busqueda')
     if (!raiz.hasAttribute('data-em-teclado')) return
     delete raiz.dataset.emTeclado
     if (marcoFijo) delete raiz.dataset.teclado
@@ -39,22 +41,25 @@ export function adaptarTeclado(marcoFijo = false) {
     if (editando) {
       sesion = true
       cuaderno = !!campo.closest('[data-edicion-cuaderno]')
+      busqueda = campo.matches('input[type="search"]') && !campo.closest('dialog')
     }
     if (anchoBase !== innerWidth) {
       // La altura previa al giro no sirve para distinguir la apertura del teclado.
       anchoBase = innerWidth
       altoBase = innerHeight
     }
-    const alto = vv.height
-    const y = Math.max(0, vv.offsetTop)
+    const alto = busqueda ? Math.round(vv.height) : vv.height
+    const desfase = Math.max(0, vv.offsetTop)
+    const y = busqueda ? Math.round(desfase) : desfase
     const recorte = Math.max(0, window.innerHeight - alto)
     const tecladoVisible = Math.max(recorte, altoBase - alto) >= 80
-    const obstruido = y >= 0.5 || (cuaderno ? tecladoVisible : recorte >= 1)
+    const obstruido = y >= 0.5 || (cuaderno || busqueda ? tecladoVisible : recorte >= 1)
     if (!sesion || !alto || Math.abs(vv.scale - 1) > 0.01 || !obstruido) {
       quitar()
       if (!editando) {
         sesion = false
         cuaderno = false
+        busqueda = false
       }
       altoAnterior = 0
       revisar = false
@@ -63,8 +68,9 @@ export function adaptarTeclado(marcoFijo = false) {
     const dialogo = campo?.closest('dialog[open]') || document.querySelector('dialog[open]')
     const cabecera = document.querySelector('header')
     const barra = cabecera?.offsetHeight || 0
-    raiz.dataset.emTeclado = marcoFijo ? 'marco' : dialogo ? 'dialogo' : cuaderno ? 'cuaderno' : 'pagina'
+    raiz.dataset.emTeclado = marcoFijo ? 'marco' : dialogo ? 'dialogo' : cuaderno ? 'cuaderno' : busqueda ? 'busqueda' : 'pagina'
     raiz.toggleAttribute('data-teclado-cuaderno', cuaderno && tecladoVisible)
+    raiz.toggleAttribute('data-teclado-busqueda', busqueda && !dialogo && tecladoVisible)
     if (marcoFijo) raiz.dataset.teclado = 'si'
     raiz.style.setProperty('--em-desfase', y + 'px')
     raiz.style.setProperty('--em-visible', alto + 'px')
@@ -82,7 +88,7 @@ export function adaptarTeclado(marcoFijo = false) {
           }
         }, 140)
       }
-    } else if (editando && (revisar || !altoAnterior || alto < altoAnterior)) {
+    } else if (!busqueda && editando && (revisar || !altoAnterior || alto < altoAnterior)) {
       descubrirCampo(campo, dialogo, alto, y, barra)
     }
     revisar = false
