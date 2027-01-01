@@ -69,7 +69,6 @@ sup{font-size:11px;color:var(--app);font-weight:800;margin-right:3px;line-height
 .pie button[aria-pressed=true]{color:var(--app)}.pie button[aria-pressed=true] svg{fill:currentColor}
 details{margin-top:26px}summary{cursor:pointer;font-weight:800;min-height:52px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';color:var(--app);font-size:24px}details[open] summary::after{content:'–'}
 [hidden]{display:none!important}
-.fin{color:var(--soft);font-size:14px;line-height:1.5;margin-top:34px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--boton);color:var(--enboton);border-radius:26px;padding:11px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s}
 #toast.ver{opacity:1}
 @media(prefers-reduced-motion:no-preference){#vista{animation:entra .22s ease-out}@keyframes entra{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
@@ -92,6 +91,6 @@ details{margin-top:26px}summary{cursor:pointer;font-weight:800;min-height:52px;d
 <div id="salida" aria-live="polite"></div>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>
