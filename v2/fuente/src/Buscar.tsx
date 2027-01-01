@@ -177,7 +177,6 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           maxLength={160}
           onChange={(e) => setQ(e.target.value)}
         />
-        {directa && <button type="submit">Ir</button>}
       </form>
       <div data-buscador-resultados="" role="region" aria-label="Resultados de búsqueda">
         {!t && (
