@@ -9,6 +9,8 @@ import './esencial.css';
 import './pregunta.css';
 import './borde-ios.js';
 import './arrastre.js';
+import './buscador-comun.css';
+import './buscador-comun.js';
 import { seguirTemaSistema } from './tema-sistema.js';
 import { BotonAa, Fila, Grupo, PanelAa } from './menus/Menus';
 import { useDesenfoqueMenus } from './menus/Desenfoque';

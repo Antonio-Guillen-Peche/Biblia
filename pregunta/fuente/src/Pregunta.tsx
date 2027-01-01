@@ -38,21 +38,22 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
     return () => document.removeEventListener('pointerup', fuera);
   }, []);
   return (
-    <form ref={caja} role="search" className="pq-form" onSubmit={(e) => {
+    <form ref={caja} role="search" className="pq-form" data-buscador="" onSubmit={(e) => {
       e.preventDefault(); if (!t) return campo.current?.focus();
       campo.current?.blur(); abrir(false); location.hash = rutaPregunta(t);
     }}>
-      <div className="pq-caja">
+      <div className="pq-caja" data-buscador-campo="">
+        <campo-buscador>
         <textarea ref={campo} rows={1} maxLength={300} value={q} enterKeyHint="search" autoComplete="off" aria-label="Tu pregunta"
           placeholder="¿Qué leo cuando…?" onChange={(e) => { escribir(e.target.value); abrir(true); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); caja.current?.requestSubmit(); }
             if (e.key === 'Escape') abrir(false);
           }} />
-        {q && <button type="button" className="borrar" aria-label="Borrar" onClick={() => { escribir(''); campo.current?.focus(); }}><Ico n="cerrar" /></button>}
+        </campo-buscador>
         <button className="ir" aria-label="Buscar"><Ico n="enviar" /></button>
       </div>
-      {(libro || lista.length > 0) && <div className="list pq-sugerencias">
+      {(libro || lista.length > 0) && <div className="list pq-sugerencias" data-buscador-resultados="">
         {libro && <a className="row" href={'#/l/' + (libro.i + 1) + '/1'}><span className="n"><Ico n="libro" /></span><span className="t">{libro.n}<small>Libro de la Biblia</small></span><span className="ch" /></a>}
         {lista.map((i) => <FilaFicha key={i} i={i} />)}
       </div>}
