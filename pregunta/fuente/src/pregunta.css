@@ -17,11 +17,14 @@ html:has(main[data-vista="inicio"]), html:has(main[data-vista="pregunta"]) {
 .pq-sub {margin:0 0 18px;font:510 clamp(16px,4.3vw,18px)/1.5 var(--fu);letter-spacing:-.015em;color:var(--soft);text-wrap:pretty}
 .pq-form {position:relative}
 .pq-resultado > .pq-form {padding-top:8px}
-.pq-caja {align-items:flex-end}
-.pq-caja textarea {height:46px;max-height:150px;resize:none}
+.pq-caja {display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:29px;padding:5px 5px 5px 20px}
+.pq-caja:focus-within {border-color:var(--app)}
+.pq-caja textarea {flex:1;min-width:0;height:46px;max-height:150px;resize:none;border:0;padding:10px 0;background:none;color:var(--ink);font:550 17px/1.53 var(--fu);outline:none;box-shadow:none;border-radius:0}
+.pq-caja textarea::placeholder {color:var(--soft);opacity:1}
 .pq-caja button {flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--soft);padding:0}
 .pq-caja button.ir {background:var(--ink);color:var(--paper)}
 .pq-caja .ico {width:20px;height:20px}
+.pq-caja .borrar .ico {width:16px;height:16px}
 .pq-sugerencias {margin-top:10px}
 .list .row .n .ico {width:20px;height:20px;color:var(--app)}
 .pq-lista {margin-top:18px}

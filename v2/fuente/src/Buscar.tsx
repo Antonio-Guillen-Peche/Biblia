@@ -166,7 +166,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           } else if (exacto && cita) location.hash = '#/l/' + (cita.libro + 1);
         }}
       >
-        <campo-buscador>
+        <Ico n="buscar" />
         <input
           type="search"
           ref={entrada}
@@ -181,7 +181,6 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           maxLength={160}
           onChange={(e) => setQ(e.target.value)}
         />
-        </campo-buscador>
         {directa && <button type="submit">Ir</button>}
       </form>
       <div data-buscador-resultados="" role="region" aria-label="Resultados de búsqueda">

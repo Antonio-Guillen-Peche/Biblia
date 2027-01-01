@@ -1,7 +1,31 @@
+// Desplazamiento con el teclado o una ventana abiertos, igual en todas las apps.
+
+/* ---------- Arrastrar cierra el teclado del buscador ---------- */
+
+const esBuscador = (campo) => campo.matches('input[type=search], [role=search] textarea');
+let conTeclado = null;
+
+addEventListener('touchstart', (e) => {
+  const campo = document.activeElement;
+  conTeclado = e.touches.length === 1 && esBuscador(campo)
+    ? { campo, x: e.touches[0].clientX, y: e.touches[0].clientY, hora: e.timeStamp } : null;
+}, { passive: true });
+
+addEventListener('touchmove', (e) => {
+  if (!conTeclado) return;
+  const { campo, x, y, hora } = conTeclado;
+  const dx = Math.abs(e.touches[0].clientX - x), dy = Math.abs(e.touches[0].clientY - y);
+  if (Math.max(dx, dy) < 9) return;
+  conTeclado = null;
+  // Dentro del campo, un gesto lento o de lado mueve el cursor.
+  const mueveCursor = e.target === campo && e.timeStamp - hora > 350;
+  if (dy > dx && !mueveCursor) campo.blur();
+}, { passive: true });
+
 /* ---------- La página de detrás no se mueve ---------- */
 
 // Cuando una ventana no puede desplazarse más, el iPhone le pasa el gesto a la página.
-const VENTANAS = 'dialog[open]';
+const VENTANAS = 'dialog[open], [data-buscador][popover]';
 let enVentana = null;
 
 function puedeDesplazarse(elemento, ventana, dx, dy) {

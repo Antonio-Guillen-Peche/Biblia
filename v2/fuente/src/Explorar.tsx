@@ -57,14 +57,13 @@ export function Paralelos() {
         e.preventDefault();
         entrada.current?.blur();
       }}>
-        <campo-buscador>
+        <Ico n="buscar" />
         <input type="search" aria-label="Buscar relato o evangelista" placeholder="Relato o evangelista" value={buscar}
           ref={entrada} enterKeyHint="search" autoComplete="off"
           onChange={(e) => {
             ultimaBusquedaRelatos = e.target.value;
             texto(ultimaBusquedaRelatos);
           }} />
-        </campo-buscador>
       </form>
       <section data-buscador-resultados="" aria-labelledby="titulo-relatos">
         <h1 className="lh" id="titulo-relatos">Evangelios en paralelo</h1>
