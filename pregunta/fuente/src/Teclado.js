@@ -86,7 +86,8 @@ export function adaptarTeclado() {
       sesion.alto = window.innerHeight;
       liberarBorde();
     }
-    const teclado = Math.max(recorte, sesion.alto - alto) >= 80;
+    // Sin un campo en edición no hay teclado, aunque iOS tarde en dar la altura nueva si la página se está moviendo.
+    const teclado = editando && Math.max(recorte, sesion.alto - alto) >= 80;
     const dialogo = document.querySelector('dialog[open]');
     const busqueda = sesion.busqueda && !dialogo;
     const barra = document.querySelector('header:is(.bar,#barra,.em-cabecera)')?.offsetHeight ?? 0;
@@ -110,7 +111,7 @@ export function adaptarTeclado() {
     raiz.toggleAttribute('data-teclado-en-pagina', !dialogo && teclado);
     raiz.style.setProperty('--em-desfase', desfase + 'px');
     raiz.style.setProperty('--em-visible', alto + 'px');
-    raiz.style.setProperty('--em-inferior', Math.max(0, recorte - y) + 'px');
+    raiz.style.setProperty('--em-inferior', (editando ? Math.max(0, recorte - y) : 0) + 'px');
     raiz.style.setProperty('--em-barra', barra + 'px');
     const lista = busqueda && campo.closest('[role="search"]')?.querySelector('[data-lista-busqueda]');
     if (lista) {
