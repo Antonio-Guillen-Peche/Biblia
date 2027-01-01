@@ -20,6 +20,7 @@ import './explorar.css';
 import './esencial.css';
 import './cuaderno.css';
 import './borde-ios.js';
+import { seguirTemaSistema } from './tema-sistema.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
 import { useDesenfoqueMenus } from './menus/Desenfoque';
 import { usePaso, type Paso } from './menus/Transiciones';
@@ -226,8 +227,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
         ?.setAttribute('content', getComputedStyle(html).getPropertyValue('--cielo').trim());
     }
     aplicar();
-    m.addEventListener('change', aplicar);
-    return () => m.removeEventListener('change', aplicar);
+    return seguirTemaSistema(aplicar);
   }, [aj, abierta]);
   useEffect(() => {
     history.scrollRestoration = 'manual';
