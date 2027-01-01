@@ -23,9 +23,15 @@ html:has(main[data-vista="inicio"]), html:has(main[data-vista="pregunta"]) {
 .pq-caja textarea::placeholder {color:var(--soft);opacity:1}
 .pq-caja button {flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--soft);padding:0}
 .pq-caja button.ir {background:var(--ink);color:var(--paper)}
+.pq-caja button.borrar:disabled {visibility:hidden}
 .pq-caja .ico {width:20px;height:20px}
 .pq-caja .borrar .ico {width:16px;height:16px}
 .pq-sugerencias {margin-top:10px}
+.pq-form > .pq-sugerencias {
+  position:absolute;z-index:6;inset:100% 0 auto;
+  max-height:min(310px,var(--em-alto-lista,310px));
+  overflow:auto;overscroll-behavior:contain;
+}
 .list .row .n .ico {width:20px;height:20px;color:var(--app)}
 .pq-lista {margin-top:18px}
 .pq-chips {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -34,6 +40,7 @@ html:has(main[data-vista="inicio"]), html:has(main[data-vista="pregunta"]) {
 .pq-linea :is(a,button) {flex:none;min-height:44px;display:inline-flex;align-items:center;border:0;background:none;color:var(--app);font:700 14px/1.3 var(--fu);padding:0}
 .pq-tipo {margin:22px 0 2px;color:var(--app);font:700 15px/1.4 var(--fu);letter-spacing:-.01em}
 .pq-titulo {margin:0 0 4px;font:810 clamp(27px,7.6vw,38px)/1.14 var(--fu);letter-spacing:-.052em;text-wrap:balance;overflow-wrap:anywhere}
+.pq-titulo.pq-parecidos {margin-block-start:24px}
 .pq-tarjeta {margin-top:12px;padding:17px 20px 4px;background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line)}
 .pq-tarjeta > small {display:block;color:var(--soft);font:550 14px/1.4 var(--fu)}
 .pq-tarjeta h3 {margin:0;color:var(--app);font:780 18px/1.4 var(--fu);letter-spacing:-.025em}
@@ -72,11 +79,17 @@ html.justificado .pq-texto {text-align:justify;hyphens:auto;-webkit-hyphens:auto
 .pq-paginas {display:flex;justify-content:space-between;gap:10px;margin:28px 0 8px}
 .pq-paginas a {display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;border-radius:26px;background:var(--tint);color:var(--app);font:720 15px/1.2 var(--fu)}
 .pq-paginas .ico {width:17px;height:17px}
-.quitar .ico {width:15px;height:15px}
-@media (prefers-reduced-motion:no-preference) {
-  :is(.pq-chips a,.pq-boton,.pq-paginas a,.pq-caja .ir) {transition:transform .17s var(--curva-lector,ease)}
-  :is(.pq-chips a,.pq-boton,.pq-paginas a,.pq-caja .ir):active {transform:scale(.965)}
+.pq-guardado {position:relative}
+.pq-guardado + .pq-guardado {border-top:1px solid var(--line)}
+.pq-guardado > .row {padding-inline-end:62px}
+.pq-guardado > .quitar {
+  position:absolute;inset-block:0;inset-inline-end:8px;margin-block:auto;
+  display:grid;place-items:center;inline-size:44px;block-size:44px;
+  padding:0;border:0;border-radius:50%;background:none;
 }
+.quitar .ico {width:15px;height:15px}
+body main :is(.pq-caja button.ir,.pq-boton:not(.suave)):enabled:active,
+body main a.pq-boton:not(.suave):active {background:color-mix(in srgb,var(--ink) 82%,var(--paper))}
 @media(max-width:355px) {.bar .marca {font-size:17px}}
 .pq-buscando {margin-top:24px;animation:pq-sale .3s .35s both}
 @keyframes pq-sale {from {opacity:0}}

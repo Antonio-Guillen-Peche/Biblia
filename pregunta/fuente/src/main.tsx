@@ -21,6 +21,8 @@ import { guardar, inicial, mismo, tomar, type Ajustes, type Guardado } from './a
 import { compartir, type Marcas } from './Pasaje';
 import { buscarFicha, FilaFicha, Inicio, Resultado, VistaFicha } from './Pregunta';
 import { iniciarCompleto, PanelCompleto, useCompleto } from './Completo';
+import './controles.css';
+import './gestos-controles.js';
 
 const raiz = document.getElementById('root')!;
 function retirarInicio() { raiz.inert = false; document.getElementById('marca-inicial')?.remove(); }
@@ -108,8 +110,10 @@ function Guardados({ marcas }: { marcas: Marcas }) {
   if (!lista.length) return <div className="vacio"><Ico n="marca" /><p>Aquí verás los pasajes que guardes.</p></div>;
   return <div className="list pq-lista">{lista.map((g) => {
     const vs = capitulo(g.b, g.c), a = vs.findIndex((v) => num(v.n) === g.de), rango = ', ' + g.de + (g.hasta !== g.de ? '-' + g.hasta : '');
-    return <div className="row" key={[g.b, g.c, g.de, g.hasta].join()}>
-      <a className="t" href={'#/l/' + (g.b + 1) + '/' + g.c + '/' + g.de + '-' + g.hasta}>{nombreCap(g.b, g.c) + rango}<small className="pq-extracto">{vs[a]?.x}</small></a>
+    return <div className="pq-guardado" key={[g.b, g.c, g.de, g.hasta].join()}>
+      <a className="row" draggable={false} href={'#/l/' + (g.b + 1) + '/' + g.c + '/' + g.de + '-' + g.hasta}>
+        <span className="t">{nombreCap(g.b, g.c) + rango}<small className="pq-extracto">{vs[a]?.x}</small></span>
+      </a>
       <button type="button" className="quitar" aria-label={'Quitar ' + nombreCap(g.b, g.c) + rango} onClick={() => marcas.alternar(g)}><Ico n="cerrar" /></button>
     </div>;
   })}</div>;

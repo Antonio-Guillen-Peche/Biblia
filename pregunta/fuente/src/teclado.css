@@ -1,9 +1,14 @@
-/* Solo durante la edición con el teclado en pantalla. El resto de la página
-   conserva el desplazamiento nativo y las posiciones guardadas de lectura. */
+/* La cabecera sigue al borde visible mientras el teclado cambia de tamaño. */
 html[data-em-teclado] :is(#color-estado,.color-estado-dialogo),
 html[data-em-teclado] body::before,
-html[data-em-teclado] header:is(.bar,#barra) {
+html[data-em-teclado] header:is(.bar,#barra,.em-cabecera) {
   top:var(--em-desfase);
+}
+html[data-em-teclado="busqueda"] main {
+  translate:0 var(--em-pan-busqueda,0px);
+}
+html[data-em-teclado="busqueda"] main .sbox {
+  top:calc(var(--em-barra) + var(--em-desfase) - var(--em-pan-busqueda,0px));
 }
 html[data-em-teclado="pagina"] main .sbox {
   top:calc(var(--em-desfase) + var(--em-barra));
@@ -49,11 +54,6 @@ html[data-em-teclado="dialogo"] .modal-content {
 html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) {overflow-anchor:none}
 html[data-em-teclado="pagina"] body {
   padding-top:calc(var(--em-barra) + var(--em-desfase));
-}
-html[data-teclado-busqueda] .pantalla-busqueda {
-  top:calc(var(--em-desfase) + var(--em-barra));
-  bottom:auto;
-  height:max(0px,calc(var(--em-visible) - var(--em-barra)));
 }
 html[data-teclado-busqueda] :is(.tabs,.reproductor),
 html[data-teclado-busqueda] body::after {

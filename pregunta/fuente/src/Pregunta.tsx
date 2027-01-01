@@ -18,7 +18,7 @@ function recordar(q: string) {
 
 export function FilaFicha({ i }: { i: number }) {
   const f = fichas()[i];
-  return <a className="row" href={rutaFicha(f)}><span className="n"><Ico n={ICONOS[f[1]]} /></span><span className="t">{f[0]}</span><span className="ch" /></a>;
+  return <a className="row" href={rutaFicha(f)} draggable={false}><span className="n"><Ico n={ICONOS[f[1]]} /></span><span className="t">{f[0]}</span><span className="ch" /></a>;
 }
 function Fichas({ lista }: { lista: number[] }) {
   return <div className="pq-chips">{lista.map((i) => <a key={i} href={rutaFicha(fichas()[i])}>{fichas()[i][0]}</a>)}</div>;
@@ -39,7 +39,7 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
   }, []);
   return (
     <form ref={caja} role="search" className="pq-form" onSubmit={(e) => {
-      e.preventDefault(); if (!t) return campo.current?.focus();
+      e.preventDefault(); if (!t) return campo.current?.focus({ preventScroll: true });
       campo.current?.blur(); abrir(false); location.hash = rutaPregunta(t);
     }}>
       <div className="pq-caja">
@@ -49,11 +49,13 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); caja.current?.requestSubmit(); }
             if (e.key === 'Escape') abrir(false);
           }} />
-        {q && <button type="button" className="borrar" aria-label="Borrar" onClick={() => { escribir(''); campo.current?.focus(); }}><Ico n="cerrar" /></button>}
-        <button className="ir" aria-label="Buscar"><Ico n="enviar" /></button>
+        <button type="button" className="borrar" aria-label="Borrar búsqueda" disabled={!q}
+          onPointerDown={(e) => { if (document.activeElement === campo.current) e.preventDefault(); }}
+          onClick={() => { escribir(''); campo.current?.focus({ preventScroll: true }); }}><Ico n="cerrar" /></button>
+        <button type="submit" className="ir" aria-label="Buscar"><Ico n="enviar" /></button>
       </div>
-      {(libro || lista.length > 0) && <div className="list pq-sugerencias">
-        {libro && <a className="row" href={'#/l/' + (libro.i + 1) + '/1'}><span className="n"><Ico n="libro" /></span><span className="t">{libro.n}<small>Libro de la Biblia</small></span><span className="ch" /></a>}
+      {(libro || lista.length > 0) && <div className="list pq-sugerencias" data-lista-busqueda="">
+        {libro && <a className="row" href={'#/l/' + (libro.i + 1) + '/1'} draggable={false}><span className="n"><Ico n="libro" /></span><span className="t">{libro.n}<small>Libro de la Biblia</small></span><span className="ch" /></a>}
         {lista.map((i) => <FilaFicha key={i} i={i} />)}
       </div>}
     </form>
@@ -134,7 +136,7 @@ export function Resultado({ q, marcas }: { q: string; marcas: Marcas }) {
         {claro && mas.length > 0 && <><h2 className="lh">{otras.length ? '¿Buscabas otra cosa?' : 'Sigue por aquí'}</h2><Fichas lista={mas} /></>}
       </>}
       {pasajes.length > 0 && (hay ? <details className="pq-otros"><summary>Otros pasajes que se parecen</summary>{pasajes.map((c) => abrir(c))}</details>
-        : <><h1 className="pq-titulo">Lo más parecido</h1><p className="pq-sub">Prueba también a decirlo con otras palabras.</p>{pasajes.map((c) => abrir(c))}</>)}
+        : <><h1 className="pq-titulo pq-parecidos">Lo más parecido</h1><p className="pq-sub">Prueba también a decirlo con otras palabras.</p>{pasajes.map((c) => abrir(c))}</>)}
       {!pasajes.length && !hay && <><h1 className="pq-titulo">No he encontrado nada</h1><p className="pq-sub">Prueba a decirlo con otras palabras, o con una sola: perdón, miedo, Zaqueo…</p></>}
       <OfrecerCompleto />
     </>;
