@@ -6,14 +6,18 @@ let inicio = null;
 addEventListener('touchstart', e => {
   const campo = document.activeElement, t = e.touches[0];
   const enLista = e.target?.closest?.('[data-lista-busqueda]');
-  inicio = e.touches.length === 1 && esBuscador(campo) && !enLista ? { x: t.clientX, y: t.clientY, dentro: e.target === campo } : null;
+  inicio = e.touches.length === 1 && esBuscador(campo) && !enLista ? {
+    x: t.clientX, y: t.clientY, momento: e.timeStamp,
+    textoLargo: e.target === campo && campo.scrollHeight > campo.clientHeight + 1, dentro: e.target === campo,
+  } : null;
 }, { capture: true, passive: true });
 addEventListener('touchmove', e => {
   if (!inicio) return;
   const t = e.touches[0], dx = Math.abs(t.clientX - inicio.x), dy = Math.abs(t.clientY - inicio.y);
   if (Math.max(dx, dy) < 9) return;
-  // El campo y las sugerencias conservan su propio desplazamiento.
-  const cerrar = dy > dx && !inicio.dentro;
+  // Las sugerencias y un texto largo conservan su propio desplazamiento. Mantener pulsado el campo mueve el cursor.
+  const moviendoCursor = inicio.dentro && e.timeStamp - inicio.momento > 350;
+  const cerrar = dy > dx && !inicio.textoLargo && !moviendoCursor;
   inicio = null;
   if (cerrar && esBuscador(document.activeElement)) document.activeElement.blur();
 }, { capture: true, passive: true });

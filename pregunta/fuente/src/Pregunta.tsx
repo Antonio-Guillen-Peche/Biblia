@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Ico } from './comun';
 import { buscar, fichas, leerCita, libroSolo, pasaje, sugerir, type Busqueda, type Ficha } from './motor.js';
 import { CajaCrisis, CajaMaltrato, esCrisis, esMaltrato } from './Ayuda';
@@ -28,7 +28,14 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
   const [q, escribir] = useState(inicial), [abierta, abrir] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null), caja = useRef<HTMLFormElement>(null);
   const t = q.trim(), libro = abierta && t.length > 1 ? libroSolo(t) : null, lista = abierta && t.length > 1 ? sugerir(t).slice(0, libro ? 4 : 5) : [];
-  const medir = () => { const e = campo.current; if (!e) return; e.style.height = '46px'; e.style.overflowY = e.scrollHeight > 150 ? 'auto' : 'hidden'; e.style.height = Math.min(150, e.scrollHeight) + 'px'; };
+  const medir = () => {
+    const e = campo.current; if (!e) return;
+    e.style.height = '46px';
+    const largo = e.scrollHeight > 150;
+    e.style.overflowY = largo ? 'auto' : 'hidden';
+    e.style.overscrollBehavior = largo ? 'contain' : 'auto';
+    e.style.height = Math.min(150, e.scrollHeight) + 'px';
+  };
   useLayoutEffect(medir, [q]);
   useEffect(() => {
     document.fonts?.ready.then(medir);
@@ -37,12 +44,20 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
     document.addEventListener('pointerup', fuera);
     return () => document.removeEventListener('pointerup', fuera);
   }, []);
+  // El campo solo recibe toques cuando ya está activo (pregunta.css). Así se entra siempre por aquí, con preventScroll:
+  // si lo activara el iPhone por su cuenta, desplazaría la ventana entera y con ella la cabecera.
+  const activar = (e: MouseEvent) => {
+    const texto = campo.current;
+    if (!texto || texto === document.activeElement || (e.target as Element).closest('button')) return;
+    texto.focus({ preventScroll: true });
+    texto.setSelectionRange(texto.value.length, texto.value.length);
+  };
   return (
     <form ref={caja} role="search" className="pq-form" onSubmit={(e) => {
       e.preventDefault(); if (!t) return campo.current?.focus({ preventScroll: true });
       campo.current?.blur(); abrir(false); location.hash = rutaPregunta(t);
     }}>
-      <div className="pq-caja">
+      <div className="pq-caja" onClick={activar}>
         <textarea ref={campo} rows={1} maxLength={300} value={q} enterKeyHint="search" autoComplete="off" aria-label="Tu pregunta"
           placeholder="¿Qué leo cuando…?" onChange={(e) => { escribir(e.target.value); abrir(true); }}
           onKeyDown={(e) => {
