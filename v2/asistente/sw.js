@@ -1,6 +1,6 @@
 // Guarda la página y los textos para usarlos sin conexión. El modelo lo guarda la propia página.
-const C = 'asistente-pagina-6', base = self.registration.scope;
-const FIJOS = ['./', 'motor.js', 'app.js', 'indice.json', 'manrope.woff2', 'ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', '../v2/libros/indice.json', ...Array.from({ length: 73 }, (_, i) => '../v2/libros/' + String(i + 1).padStart(2, '0') + '.json')];
+const C = 'asistente-pagina-9', base = self.registration.scope;
+const FIJOS = ['./', 'motor.js', 'app.js', 'indice.json', 'manrope.woff2', 'ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', '../libros/indice.json', ...Array.from({ length: 73 }, (_, i) => '../libros/' + String(i + 1).padStart(2, '0') + '.json')];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FIJOS.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('asistente-pagina-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

@@ -28,7 +28,7 @@ export function pasaje([b, c, desde, cuantos]) {
   const vs = versos(b, c).slice(desde, desde + cuantos), de = id(vs[0].n), a = id(vs.at(-1).n);
   return { b, c, de, hasta: a, titulo: vs[0].t, versos: vs.map((v) => [v.n, v.x]),
     cita: (libros[b].a === 'Sal' ? 'Salmo ' + c : libros[b].n + ' ' + c) + ', ' + de + (a !== de ? '-' + a : ''),
-    enlace: '../v2/#/l/' + (b + 1) + '/' + c + '/' + de + (a !== de ? '-' + a : '') };
+    enlace: '../#/l/' + (b + 1) + '/' + c + '/' + de + (a !== de ? '-' + a : '') };
 }
 
 // El apartado al que pertenece, si tiene algo más que el pasaje elegido.
@@ -62,7 +62,7 @@ export function leerCita(t) {
 // ——— Búsqueda por palabras ———
 const VACIAS = new Set('el la los las un una unos unas de del al a en y o que se lo le su sus por para con no es son me mi mis yo tu te como cuando donde cual quien este esta ha he hay mas muy si ya ser sobre dice ante ese esa eso esto nos'.split(' '));
 const RELLENO = new Set('biblia pasaje pasajes texto textos lectura lecturas leer leo leo versiculo versiculos cita citas habla hablan hablar historia relato cuento episodio busco buscar quiero quisiera necesito ayudame dime algo alguna algun palabra palabras dios jesus señor senor evangelio fue era cuenta cuentame ahora hoy estoy tengo puedo hacer'.split(' '));
-const raiz = (w) => w.length > 4 ? w.replace(/(ciones|cion|mente|amos|aron|eron|ando|iendo|ados|adas|idos|idas|ado|ada|ido|ida|es|os|as|ar|er|ir|an|en|o|a|e|s)$/, '') : w;
+const raiz = (w) => w.length > 4 ? w.replace(/(ciones|cion|mente|amos|aron|eron|ando|iendo|ados|adas|idos|idas|ado|ada|ido|ida|es|os|as|ar|er|ir|an|en|o|a|e|s)$/, '') : w.length === 4 ? w.replace(/[oa]$/, '') : w; // «solo» y «sola», iguales
 const raices = (s) => (plano(s).match(/[a-z0-9]+/g) ?? []).filter((w) => !VACIAS.has(w)).map(raiz);
 let inverso, largos, media, corrido, inicioVerso;
 function indexar() {
@@ -183,22 +183,24 @@ async function vector(q) {
 const producto = (M, f, v) => { let s = 0; for (let j = 0, o = f * 384; j < 384; j++) s += M[o + j] * v[j]; return s; };
 
 export async function cargarGuia() {
-  [libros, datos] = await Promise.all([json('../v2/libros/indice.json'), json('indice.json?v=6')]); prepararFichas();
+  [libros, datos] = await Promise.all([json('../libros/indice.json'), json('indice.json?v=9')]); prepararFichas();
 }
 export async function cargarTextos() {
-  textos = await Promise.all(libros.map((_, i) => json('../v2/libros/' + String(i + 1).padStart(2, '0') + '.json')));
+  textos = await Promise.all(libros.map((_, i) => json('../libros/' + String(i + 1).padStart(2, '0') + '.json')));
   indexar();
 }
-const PESADOS = ['modelo.onnx', 'ort-wasm-simd-threaded.wasm', 'vectores.bin', 'piezas.json', 'guia3.bin'];
+const PESADOS = ['modelo.onnx', 'ort-wasm-simd-threaded.wasm', 'vectores.bin', 'piezas.json', 'guia4.bin'];
 export const conSentido = () => !!sesion;
-const TAMANO = 59413648, ALMACEN = 'asistente-modelo-1';
+const TAMANO = 59435152, ALMACEN = 'asistente-modelo-1';
+// También vale lo descargado cuando esta página era una prueba fuera de la app.
+const enCache = async (c, url) => await c.match(url) ?? await c.match(url.replace('/v2/asistente/', '/asistente/'));
 export async function modeloGuardado() {
-  try { const c = await caches.open(ALMACEN); return (await Promise.all(PESADOS.map((f) => c.match(new URL(f, location.href).href)))).every(Boolean); } catch { return false; }
+  try { const c = await caches.open(ALMACEN); return (await Promise.all(PESADOS.map((f) => enCache(c, new URL(f, location.href).href)))).every(Boolean); } catch { return false; }
 }
 export async function cargarModelo(avance) {
   let hecho = 0; const d = {}, cache = await caches.open(ALMACEN).catch(() => null);
   for (const f of PESADOS) {
-    const url = new URL(f, location.href).href, guardado = await cache?.match(url);
+    const url = new URL(f, location.href).href, guardado = cache && await enCache(cache, url);
     if (guardado) { d[f] = await guardado.arrayBuffer(); hecho += d[f].byteLength; avance(hecho / TAMANO); continue; }
     const r = await fetch(url); if (!r.ok) throw Error('Sin conexión');
     const lector = r.body.getReader(), trozos = [];
@@ -208,7 +210,7 @@ export async function cargarModelo(avance) {
   }
   piezas = new Map(JSON.parse(new TextDecoder().decode(d['piezas.json'])).map(([p, x], i) => { if (p.length > mayor) mayor = p.length; return [p, [i, x]]; }));
   vectores = new Int8Array(d['vectores.bin']); 
-  const g = d['guia3.bin'], n = datos.i.length * 384, k = datos.f.length * 384, N = datos.p.length; // frases, clasificador y centros
+  const g = d['guia4.bin'], n = datos.i.length * 384, k = datos.f.length * 384, N = datos.p.length; // frases, clasificador y centros
   guia = new Int8Array(g, 0, n); pesos = new Int8Array(g, n, k);
   const resto = new Float32Array(g.slice(n + k)); centro = resto.subarray(0, 384); centroP = resto.subarray(384, 768); largoP = resto.subarray(768, 768 + N);
   ort = await import('./ort.wasm.min.mjs');
@@ -225,6 +227,7 @@ function entero([b, c, desde, cuantos]) {
   return f - i <= 25 ? [b, c, i, f - i] : [b, c, desde, cuantos];
 }
 
+const PROPIA = .15;
 const trozos = [];
 function trozosDe(i) { return trozos[i] ??= datos.p.flatMap(([b, c, d, n], k) => datos.f[i][4].some(([x, y, z, w]) => b === x && c === y && d < z + w && z < d + n) ? [k] : []); }
 export async function buscar(q) {
@@ -240,8 +243,12 @@ export async function buscar(q) {
   }
   const quien = /^\W*(qui[eé]n(es)? (fue|era|es|eran|fueron)|vida de|personaje|h[aá]blame de)\b/i.test(q), relato = /par[aá]bola|historia|relato|milagro/i.test(q);
   const suelta = new Set(raices(q)).size < 2; // «el perdón», «la muerte»: se busca el tema, no un relato
-  const extra = (i) => (suelta && datos.f[i][1] === 0 && (lex[i] > .5 || cla[i]) ? .15 : 0) + (quien && datos.f[i][1] === 2 || relato && datos.f[i][1] === 1 ? .12 : 0);
-  const nota = datos.f.map((_, i) => (v ? sen[i] + .3 * lex[i] + .2 * cla[i] + .3 * txt[i] : Math.max(lex[i], .75 * cla[i] + .25 * lex[i]) + .25 * txt[i]) + extra(i));
+  // Quien habla de sí mismo busca un tema; quien cuenta una escena, un relato.
+  const propia = /\b(me|mi|mis|conmigo|estoy|soy|tengo|he|quiero|necesito|siento|puedo|nuestr[oa]s?|nos)\b/i.test(q);
+  const extra = (i) => (propia && !relato && datos.f[i][1] === 0 ? PROPIA : 0) + (suelta && datos.f[i][1] === 0 && (lex[i] > .5 || cla[i]) ? .15 : 0) + (quien && datos.f[i][1] === 2 || relato && datos.f[i][1] === 1 ? .12 : 0);
+  // Un asunto así no se sugiere a quien no lo ha nombrado.
+  const callada = (i) => datos.f[i][0] === 'Después de haber abortado' && !/abort/i.test(q);
+  const nota = datos.f.map((_, i) => callada(i) ? 0 : (v ? sen[i] + .3 * lex[i] + .2 * cla[i] + .3 * txt[i] : Math.max(lex[i], .75 * cla[i] + .25 * lex[i]) + .25 * txt[i]) + extra(i));
   const orden = nota.map((x, i) => [i, x]).sort((a, c) => c[1] - a[1]), [min, seguro, margen] = v ? [.62, .8, .1] : [.42, .62, .12];
   const fichas = orden.slice(0, 6).filter(([, x], k) => x >= (k ? Math.max(min * .8, orden[0][1] * .55) : min)).map(([i]) => i);
   const vistos = new Set(), pasajes = []; let primero;

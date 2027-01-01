@@ -190,3 +190,5 @@ dialog[open] .hoja {animation:none}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:abrir-hoja .22s var(--curva-lector)}}
 @media(min-width:650px) and (min-height:550px){dialog[open] {border-radius:28px}}
 @media(max-width:370px){.accesos a {gap:6px;padding:8px;font-size:13px}.accesos .ico {padding:5px;width:30px;height:30px}}
+
+.lista-busqueda > .preguntar {margin-top:14px}

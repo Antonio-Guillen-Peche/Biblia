@@ -206,6 +206,14 @@ function Biblia({ libros }: { libros: Libro[] }) {
   );
   useEffect(() => servicio.iniciar(), [servicio]);
   useEffect(() => {
+    // Al volver de «Pregunta a la Biblia» puede haber pasajes guardados desde allí.
+    const alVolver = (e: PageTransitionEvent) => {
+      if (e.persisted) ponerPasajes(tomar<Pasaje[]>('pasajes', []).filter(punto));
+    };
+    addEventListener('pageshow', alVolver);
+    return () => removeEventListener('pageshow', alVolver);
+  }, []);
+  useEffect(() => {
     if (!aviso) return;
     const t = setTimeout(() => avisar(''), 2400);
     return () => clearTimeout(t);

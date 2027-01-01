@@ -51,6 +51,20 @@ function GrupoResultados({ titulo, lista, libros, formas }: {
   );
 }
 
+// Para lo que no se encuentra por palabras: «me cuesta perdonar», «el hijo que volvió a casa».
+function Preguntar({ consulta = '' }: { consulta?: string }) {
+  return (
+    <div className="list cita preguntar">
+      <a className="row" href={'./asistente/' + (consulta && '#q=' + encodeURIComponent(consulta))}>
+        <span className="n"><Ico n="pregunta" /></span>
+        <span className="t">Pregunta a la Biblia
+          <small>{consulta ? 'Buscar pasajes sobre «' + consulta + '»' : 'Cuenta qué te pasa o qué buscas'}</small></span>
+        <span className="ch" />
+      </a>
+    </div>
+  );
+}
+
 /* ---------------- aplicación ---------------- */
 const TAMANO_PAGINA = 40;
 type Lista = ResultadosBusqueda & { q: string; limite: number };
@@ -187,6 +201,7 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           <>
             <h2 className="lh">Buscar en la Biblia</h2>
             <p className="intro">Busca por cita, libro, palabras o nombre de un pasaje.</p>
+            <Preguntar />
             <div className="list ejemplos">
               {['Jn 3,16', 'Hijo pródigo', 'Salmos', 'misericordia'].map((z) => (
                 <button className="row" key={z} onClick={() => setQ(z)}>
@@ -229,11 +244,13 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
         )}
         {!explicita && !estado && res && res.q === t && (
           <>
+            {!res.exactos.length && (palabras.length > 1 || !res.variantes.length) && <Preguntar consulta={t} />}
             {!res.exactos.length && !res.variantes.length && !librosAfines.length && !cita && (
               <p className="lh" role="status">Sin resultados para «{t}»</p>
             )}
             <GrupoResultados titulo={res.exactos.length === 1 ? '1 coincidencia exacta' : res.exactos.length + ' coincidencias exactas'}
               lista={res.exactos.slice(0, res.limite)} libros={libros} formas={new Set(palabras)} />
+            {res.exactos.length > 0 && palabras.length > 1 && <Preguntar consulta={t} />}
             <GrupoResultados titulo="Variantes" lista={res.variantes.slice(0, Math.max(0, res.limite - res.exactos.length))}
               libros={libros} formas={new Set(palabras.flatMap(palabra => [palabra, ...variantesDePalabra(palabra)]))} />
             {res.exactos.length + res.variantes.length > res.limite && (

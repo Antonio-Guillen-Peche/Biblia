@@ -64,6 +64,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (!url.href.startsWith(self.registration.scope)) return;
+  // «Pregunta a la Biblia» tiene su propia página y su propio servicio sin conexión.
+  if (url.href.startsWith(self.registration.scope + 'asistente/')) return;
   const pagina = e.request.mode === 'navigate';
   e.respondWith(
     caches.open(CACHE).then(c=>c.match(pagina ? './' : e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)),

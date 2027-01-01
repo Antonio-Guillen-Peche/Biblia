@@ -65,6 +65,7 @@ export function Inicio({libros,aj,ultimo,marcas,alternar,escuchar}:Props) {
       </div>
     </section>
     <div className="titulo-explorar"><h2>Explorar</h2><a href="#/libros">Todos los libros</a></div>
+    <Acceso icono="pregunta" titulo="Pregunta a la Biblia" detalle="Cuenta qué te pasa o qué buscas" ruta="./asistente/"/>
     <Acceso icono="tomo" titulo="Antiguo Testamento" detalle={libros.filter(l=>l.te==='AT').length+' libros'} ruta="#/libros/AT"/>
     <Acceso icono="libro" titulo="Nuevo Testamento" detalle={libros.filter(l=>l.te==='NT').length+' libros'} ruta="#/libros/NT"/>
     <Acceso icono="marca" titulo="Guardados" detalle="Tus pasajes y marcadores" ruta="#/guardados"/>
