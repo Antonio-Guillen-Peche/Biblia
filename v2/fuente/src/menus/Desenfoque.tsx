@@ -1,5 +1,4 @@
 import { useLayoutEffect } from 'react';
-import { tomar } from '../archivo';
 import './desenfoque.css';
 
 const compatible = CSS.supports('selector(:has(dialog[open]))') && CSS.supports('filter', 'blur(8px)');
@@ -9,8 +8,7 @@ const transparencia = matchMedia('(prefers-reduced-transparency: reduce)');
 export function useDesenfoqueMenus() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
-    const activo = tomar<boolean>('desenfoqueMenus', true);
-    const aplicar = () => raiz.toggleAttribute('data-em-desenfoque', compatible && activo && !transparencia.matches);
+    const aplicar = () => raiz.toggleAttribute('data-em-desenfoque', compatible && !transparencia.matches);
     aplicar();
     transparencia.addEventListener('change', aplicar);
     return () => {

@@ -8,8 +8,7 @@ const transparencia = matchMedia('(prefers-reduced-transparency: reduce)');
 export function useDesenfoqueMenus() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
-    const activo = true;
-    const aplicar = () => raiz.toggleAttribute('data-em-desenfoque', compatible && activo && !transparencia.matches);
+    const aplicar = () => raiz.toggleAttribute('data-em-desenfoque', compatible && !transparencia.matches);
     aplicar();
     transparencia.addEventListener('change', aplicar);
     return () => {

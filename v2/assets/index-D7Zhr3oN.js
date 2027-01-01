@@ -1,4 +1,4 @@
-import "./index-Ljx8KXCk.js";
+import "./index-BtuZP2W3.js";
 document.title="Sagrada Biblia";
 const titulo = document.querySelector("meta[name=apple-mobile-web-app-title]");
 if(titulo) titulo.content = "Biblia";

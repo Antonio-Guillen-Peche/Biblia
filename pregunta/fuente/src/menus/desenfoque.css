@@ -46,6 +46,8 @@
     }
   }
 }
+/* La ventana de actualizaciones trae su propio fondo oscuro con un id: aquí se anula. */
+:root[data-em-desenfoque] #actualizar-app[open]::backdrop,
 :root[data-em-desenfoque] dialog[open]::backdrop {
   background: transparent;
   animation: none;
