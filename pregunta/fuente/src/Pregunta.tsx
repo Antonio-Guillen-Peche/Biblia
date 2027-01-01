@@ -59,7 +59,7 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
   );
 }
 
-const IDEAS = ['Me cuesta perdonar', 'Estoy agotado y no puedo más', 'El hijo que volvió a casa', '¿Qué hay después de la muerte?', 'Jn 3,16'];
+const IDEAS = ['Me cuesta perdonar', 'Estoy agotado y no puedo más', 'El hijo que volvió a casa', 'Jn 3,16'];
 export function Inicio({ marcas }: { marcas: Marcas }) {
   const [ultimas, poner] = useState(recientes);
   // Cada día, un tema de «Crecer por dentro» o «Rezar».
