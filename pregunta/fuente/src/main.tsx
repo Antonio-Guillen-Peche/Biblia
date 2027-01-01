@@ -146,24 +146,21 @@ function Aplicacion() {
       const antes = new URL(e.oldURL).hash, ahora = location.hash, c = camino.current;
       if (c.length > 1 && c.at(-2) === ahora && intencion.current !== 'tab') { c.pop(); intencion.current ??= 'back'; }
       else { c.push(ahora); if (c.length > 60) c.shift(); alturas.current.delete(ahora); }
-      alturas.current.set(antes, altura.current);
+      alturas.current.set(antes, contenido.current?.scrollTop ?? 0);
       abrir(null); avisar(''); navegar(leerRuta());
     };
-    const altura = { current: scrollY };
-    const anotar = () => { altura.current = scrollY; };
-    addEventListener('scroll', anotar, { passive: true });
     addEventListener('hashchange', cambio);
-    return () => { removeEventListener('hashchange', cambio); removeEventListener('scroll', anotar); };
+    return () => removeEventListener('hashchange', cambio);
   }, []);
   const clave = ruta.v === 'explorar' ? 'explorar' : location.hash || '#/';
   useLayoutEffect(() => {
-    const y = alturas.current.get(location.hash);
+    const y = alturas.current.get(location.hash), pagina = contenido.current!;
     if (ruta.v === 'cap' && y === undefined && ruta.de) return;
-    scrollTo(0, y ?? 0);
+    pagina.scrollTop = y ?? 0;
     if (!y) return;
     // El resultado puede pintarse un instante después.
-    const o = new ResizeObserver(() => { if (document.documentElement.scrollHeight - innerHeight >= y) { scrollTo(0, y); o.disconnect(); } });
-    o.observe(document.body);
+    const o = new ResizeObserver(() => { if (pagina.scrollHeight - pagina.clientHeight >= y) { pagina.scrollTop = y; o.disconnect(); } });
+    for (const parte of pagina.children) o.observe(parte);
     const t = setTimeout(() => o.disconnect(), 900);
     return () => { clearTimeout(t); o.disconnect(); };
   }, [ruta]);
@@ -200,7 +197,7 @@ function Aplicacion() {
     {panel === 'aa' && <PanelAa tamano={Math.round(aj.escala * 20)} fondo={aj.fondo} justificado={aj.justificado} cerrar={() => abrir(null)}
       aplicar={({ tamano, fondo, justificado }) => { const s = { fondo, justificado, escala: tamano / 20 }; ajustar(s); if (!guardar('ajustes', s)) avisar('No se ha podido guardar'); }} />}
     {panel === 'completo' && <PanelCompleto cerrar={() => abrir(null)} />}
-    <main ref={contenido} key={clave} data-vista={ruta.v}>
+    <main id="contenido" ref={contenido} key={clave} data-vista={ruta.v}>
       {ruta.v === 'inicio' && <Inicio marcas={marcas} />}
       {ruta.v === 'pregunta' && <Resultado q={ruta.q} marcas={marcas} />}
       {ruta.v === 'ficha' && <VistaFicha i={ruta.i} marcas={marcas} />}

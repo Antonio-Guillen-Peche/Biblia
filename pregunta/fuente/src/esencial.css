@@ -21,7 +21,7 @@ html.noche {
 }
 /* Mantener el color superior también entre la retirada del diálogo y la cabecera. */
 html,body {background:var(--cielo)}
-body {padding-bottom:calc(96px + var(--relleno)); isolation:isolate}
+body {isolation:isolate}
 body:has(.reproductor) {padding-bottom:calc(168px + var(--relleno))}
 body::before {
   content:'';position:fixed;inset:var(--em-desfase, 0px) 0 0;z-index:-1;pointer-events:none;
@@ -165,7 +165,6 @@ dialog::backdrop {background:#0e10202b}
 
 body::after {content:'';position:fixed;pointer-events:none;z-index:18;inset:auto 0 0;height:calc(88px + var(--relleno));background:linear-gradient(transparent,var(--paper) 24px)}
 .inmersiva body::after {display:none}
-html {scroll-padding:calc(var(--bar) + 10px) 0 calc(92px + var(--relleno))}
 html:has(.pantalla-busqueda), html:has(.pantalla-busqueda) body {overflow:hidden}
 .pantalla-busqueda {
   position:fixed;inset:var(--bar) 0 calc(96px + var(--relleno));display:flex;flex-direction:column;
