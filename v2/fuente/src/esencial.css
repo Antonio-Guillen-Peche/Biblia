@@ -100,7 +100,8 @@ html.inmersiva .reproductor {bottom:calc(8px + var(--pie))}
 .list {box-shadow:0 0 0 1px var(--line);border-radius:20px}
 .row {padding-inline:15px;min-height:62px}
 .row .n {border-radius:50%;font-weight:750}
-.row .t {letter-spacing:-.02em;font-weight:690}
+.row .t {letter-spacing:-.02em}
+.list:not(.resultados) > .row .t {font-weight:690}
 .row .t small {letter-spacing:normal}
 main:where([data-vista="libros"], [data-vista="guardados"], [data-vista="cuadernos"], [data-vista="ajustes"]) {
   .list > .row:active {background-color:var(--line2);transform:none;transition-duration:0s}
@@ -166,20 +167,6 @@ dialog::backdrop {background:#0e10202b}
 body::after {content:'';position:fixed;pointer-events:none;z-index:18;inset:auto 0 0;height:calc(88px + var(--relleno));background:linear-gradient(transparent,var(--paper) 24px)}
 .inmersiva body::after {display:none}
 html {scroll-padding:calc(var(--bar) + 10px) 0 calc(92px + var(--relleno))}
-html:has(.pantalla-busqueda), html:has(.pantalla-busqueda) body {overflow:hidden}
-.pantalla-busqueda {
-  position:fixed;inset:var(--bar) 0 calc(96px + var(--relleno));display:flex;flex-direction:column;
-  padding-bottom:0;
-}
-body:has(.reproductor) .pantalla-busqueda {bottom:calc(168px + var(--relleno))}
-.pantalla-busqueda .sbox {position:relative;top:auto;flex:none;padding-block:8px 12px}
-.pantalla-busqueda .sbox::before {content:none}
-.lista-busqueda {
-  flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-y;
-  -webkit-overflow-scrolling:touch;padding:1px 1px 16px;margin-inline:-1px;
-}
-.lista-busqueda:focus-visible {outline-offset:-2px}
-.lista-busqueda > .alterno {margin-top:12px}
 html:has(main[data-vista="buscar"]) {--luz:linear-gradient(var(--cielo) var(--top),var(--paper) var(--bar))}
 .sbox input {border-radius:24px}
 .sbox button {border-radius:24px}

@@ -46,16 +46,7 @@ html[data-em-teclado="dialogo"] .modal-content {
 @media(min-width:650px) {
   html[data-em-teclado="dialogo"] dialog[open] {margin-block:auto}
 }
-html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) {overflow-anchor:none}
+html[data-em-teclado="pagina"] {overflow-anchor:none}
 html[data-em-teclado="pagina"] body {
   padding-top:calc(var(--em-barra) + var(--em-desfase));
-}
-html[data-teclado-busqueda] .pantalla-busqueda {
-  top:calc(var(--em-desfase) + var(--em-barra));
-  bottom:auto;
-  height:max(0px,calc(var(--em-visible) - var(--em-barra)));
-}
-html[data-teclado-busqueda] :is(.tabs,.reproductor),
-html[data-teclado-busqueda] body::after {
-  visibility:hidden;
 }

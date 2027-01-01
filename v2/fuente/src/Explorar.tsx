@@ -52,8 +52,8 @@ export function Paralelos() {
   const coincidencias = buscarEnTextos(relatos, buscar, relato =>
     [relato.titulo, ...relato.citas.map(cita => evangelistas[cita[0]] + ' ' + referenciaBreve(cita))].join(' '));
   return (
-    <>
-      <form className="sbox" role="search" aria-label="Buscar en Evangelios en paralelo" onSubmit={(e) => {
+    <div data-buscador="">
+      <form className="sbox" data-buscador-campo="" role="search" aria-label="Buscar en Evangelios en paralelo" onSubmit={(e) => {
         e.preventDefault();
         entrada.current?.blur();
       }}>
@@ -65,7 +65,7 @@ export function Paralelos() {
             texto(ultimaBusquedaRelatos);
           }} />
       </form>
-      <section className="lista-busqueda" key={buscar.trim()} aria-labelledby="titulo-relatos" tabIndex={0}>
+      <section data-buscador-resultados="" aria-labelledby="titulo-relatos">
         <h1 className="lh" id="titulo-relatos">Evangelios en paralelo</h1>
         {coincidencias.length === 0 && <p className="intro" role="status">No hay relatos que coincidan.</p>}
         <div className="list">
@@ -77,7 +77,7 @@ export function Paralelos() {
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }
 

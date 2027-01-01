@@ -53,18 +53,18 @@ nav.tabs.cristal::after {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body:not(:has(dialog[open])) nav.tabs.cristal::before {
+  nav.tabs.cristal::before {
     background: linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio);
     -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
     backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
   }
-  html.noche body:not(:has(dialog[open])) nav.tabs.cristal::before {
+  html.noche nav.tabs.cristal::before {
     background: linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio);
     -webkit-backdrop-filter: blur(13px) saturate(180%);
     backdrop-filter: blur(13px) saturate(180%);
   }
   @media (prefers-reduced-transparency: reduce) {
-    html body:not(:has(dialog[open])) nav.tabs.cristal::before {
+    html nav.tabs.cristal::before {
       background: var(--card);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
