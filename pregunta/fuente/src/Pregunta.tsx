@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Ico } from './comun';
 import { buscar, fichas, leerCita, libroSolo, pasaje, sugerir, type Busqueda, type Ficha } from './motor.js';
+import { buscadorAbierto, cerrarBuscador } from './buscador.js';
 import { CajaCrisis, CajaMaltrato, esCrisis, esMaltrato } from './Ayuda';
 import { esperarCompleto, OfrecerCompleto, useCompleto } from './Completo';
 import { Tarjeta, type Marcas } from './Pasaje';
@@ -24,7 +25,8 @@ function Fichas({ lista }: { lista: number[] }) {
   return <div className="pq-chips">{lista.map((i) => <a key={i} href={rutaFicha(fichas()[i])}>{fichas()[i][0]}</a>)}</div>;
 }
 
-export function Caja({ inicial = '' }: { inicial?: string }) {
+// «children»: lo que se ve debajo del campo mientras no se ha escrito nada.
+export function Caja({ inicial = '', children }: { inicial?: string; children?: ReactNode }) {
   const [q, escribir] = useState(inicial), [abierta, abrir] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null), caja = useRef<HTMLFormElement>(null);
   const t = q.trim(), libro = abierta && t.length > 1 ? libroSolo(t) : null, lista = abierta && t.length > 1 ? sugerir(t).slice(0, libro ? 4 : 5) : [];
@@ -32,19 +34,19 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
   useLayoutEffect(medir, [q]);
   useEffect(() => {
     document.fonts?.ready.then(medir);
-    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) abrir(false); };
+    const fuera = (e: PointerEvent) => { if (!buscadorAbierto() && !caja.current?.contains(e.target as Node)) abrir(false); };
     // Solo al tocar: si se cerrara al empezar a arrastrar, la página encogería a mitad del gesto.
     document.addEventListener('pointerup', fuera);
     return () => document.removeEventListener('pointerup', fuera);
   }, []);
   return (
-    <form ref={caja} role="search" className="pq-form" onSubmit={(e) => {
+    <form ref={caja} role="search" className="pq-form" data-buscador="conserva" onSubmit={(e) => {
       e.preventDefault(); if (!t) return campo.current?.focus();
-      campo.current?.blur(); abrir(false); location.hash = rutaPregunta(t);
+      campo.current?.blur(); abrir(false); cerrarBuscador(); location.hash = rutaPregunta(t);
     }}>
-      <div className="pq-caja">
+      <div className="pq-caja" data-buscador-campo="">
         <textarea ref={campo} rows={1} maxLength={300} value={q} enterKeyHint="search" autoComplete="off" aria-label="Tu pregunta"
-          placeholder="¿Qué leo cuando…?" onChange={(e) => { escribir(e.target.value); abrir(true); }}
+          placeholder="¿Qué leo cuando…?" onFocus={() => abrir(true)} onChange={(e) => { escribir(e.target.value); abrir(true); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); caja.current?.requestSubmit(); }
             if (e.key === 'Escape') abrir(false);
@@ -52,10 +54,11 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
         {q && <button type="button" className="borrar" aria-label="Borrar" onClick={() => { escribir(''); campo.current?.focus(); }}><Ico n="cerrar" /></button>}
         <button className="ir" aria-label="Buscar"><Ico n="enviar" /></button>
       </div>
-      {(libro || lista.length > 0) && <div className="list pq-sugerencias">
+      <div data-buscador-resultados="">{(libro || lista.length > 0) && <div className="list pq-sugerencias">
         {libro && <a className="row" href={'#/l/' + (libro.i + 1) + '/1'}><span className="n"><Ico n="libro" /></span><span className="t">{libro.n}<small>Libro de la Biblia</small></span><span className="ch" /></a>}
         {lista.map((i) => <FilaFicha key={i} i={i} />)}
-      </div>}
+      </div>}{!t && children}
+        {t && !libro && !lista.length && <p className="pq-sub pq-envia">Toca la flecha para buscar.</p>}</div>
     </form>
   );
 }
@@ -71,8 +74,7 @@ export function Inicio({ marcas }: { marcas: Marcas }) {
     <div className="pq-inicio">
       <h1>¿Qué buscas hoy?</h1>
       <p className="pq-sub">Cuenta lo que te pasa, un relato que recuerdas o una cita.</p>
-      <Caja />
-      <div className="pq-chips">{IDEAS.map((x) => <a key={x} href={rutaPregunta(x)}>{x}</a>)}</div>
+      <Caja><div className="pq-chips">{IDEAS.map((x) => <a key={x} href={rutaPregunta(x)}>{x}</a>)}</div></Caja>
       {ultimas.length > 0 && <section>
         <div className="pq-linea"><h2 className="lh">Últimas preguntas</h2><button type="button" onClick={() => { guardar('recientes', []); poner([]); }}>Borrar</button></div>
         <div className="list">{ultimas.map((q) => <a className="row" key={q} href={rutaPregunta(q)}><span className="n"><Ico n="hora" /></span><span className="t">{q}</span><span className="ch" /></a>)}</div>

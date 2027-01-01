@@ -1,5 +1,4 @@
 import './lista.css';
-import { adaptarTeclado } from './Teclado';
 import { Component, StrictMode, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/manrope';
@@ -8,7 +7,9 @@ import './movil.css';
 import './esencial.css';
 import './pregunta.css';
 import './borde-ios.js';
-import './arrastre.js';
+import './buscador.css';
+import './buscador.js';
+import './desplazamiento.js';
 import { seguirTemaSistema } from './tema-sistema.js';
 import { BotonAa, Fila, Grupo, PanelAa } from './menus/Menus';
 import { useDesenfoqueMenus } from './menus/Desenfoque';
@@ -238,7 +239,6 @@ class Protector extends Component<{ children: ReactNode }, { error: boolean }> {
     return this.state.error ? <div className="cargando"><p>No se ha podido abrir la app.</p><button className="probar" onClick={() => location.reload()}>Volver a intentar</button></div> : this.props.children;
   }
 }
-adaptarTeclado();
 // Sin ampliar con dos dedos ni con doble toque, y sin seleccionar textos por error.
 for (const tipo of ['gesturestart', 'gesturechange']) document.addEventListener(tipo, (e) => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
