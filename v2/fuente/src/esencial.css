@@ -101,7 +101,7 @@ html.inmersiva .reproductor {bottom:calc(8px + var(--pie))}
 .row {padding-inline:15px;min-height:62px}
 .row .n {border-radius:50%;font-weight:750}
 .row .t {letter-spacing:-.02em}
-.list:not(.resultados) > .row .t {font-weight:690}
+.list > .row .t {font-weight:690}
 .row .t small {letter-spacing:normal}
 main:where([data-vista="libros"], [data-vista="guardados"], [data-vista="cuadernos"], [data-vista="ajustes"]) {
   .list > .row:active {background-color:var(--line2);transform:none;transition-duration:0s}

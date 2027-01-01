@@ -421,13 +421,6 @@ button.row {
 .sbox + .lh {
   margin-top: 12px;
 }
-.resultados .t {
-  font-weight: 520;
-  line-height: 1.5;
-}
-.resultados .row {
-  padding-block: 15px;
-}
 .cita {
   margin-top: 5px;
 }

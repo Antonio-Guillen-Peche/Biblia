@@ -23,6 +23,8 @@ import './borde-ios.js';
 import './buscador.css';
 import './buscador.js';
 import './desplazamiento.js';
+import './filas-misal.css';
+import './gestos-controles.js';
 import { seguirTemaSistema } from './tema-sistema.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
 import { useDesenfoqueMenus } from './menus/Desenfoque';

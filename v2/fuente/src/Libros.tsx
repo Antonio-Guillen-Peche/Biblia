@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { capitulo, capituloDisponible, cargarLibro, idVerso, nombreCap, primerCap, versiculos, type Libro } from './datos';
-import { Creditos, Ico, Fila } from './comun';
+import { Creditos, Ico, Fila, FilaMisal } from './comun';
 import { type Pasaje, type Ultimo, type Ajustes, type Marca } from './archivo';
 import { Accesos } from './Explorar';
 import { link, referencia, rutaIntroduccion } from './rutas';
@@ -27,7 +27,7 @@ export function Libros({ libros, filtro }: { libros: Libro[]; filtro?: 'AT' | 'N
     <>
       <div className="seg testamento">
         {(['todos','AT','NT'] as const).map((id,i)=>
-          <a key={id} href={'#/libros/'+id} className={elegido===id?'on':''} aria-current={elegido===id?'page':undefined}>
+          <a key={id} href={'#/libros/'+id} draggable={false} className={elegido===id?'on':''} aria-current={elegido===id?'page':undefined}>
             {['Todos','Antiguo','Nuevo'][i]}
           </a>)}
       </div>
@@ -35,16 +35,12 @@ export function Libros({ libros, filtro }: { libros: Libro[]; filtro?: 'AT' | 'N
       {grupos.map(([g, lista]) => (
         <section key={g}>
           <h2 className="lh">{g}</h2>
-          <div className="list">
+          <div className="filas-misal">
             {lista.map((i) => (
-              <a key={i} className="row" href={'#/l/' + (i + 1)}>
-                <span className="n">{libros[i].a}</span>
-                <span className="t">
-                  {libros[i].n}
-                  <small>{libros[i].c === 1 ? '1 capítulo' : `${libros[i].c} capítulos`}</small>
-                </span>
-                <span className="ch" />
-              </a>
+              <FilaMisal key={i} href={'#/l/' + (i + 1)} marca={libros[i].a}>
+                <b>{libros[i].n}</b>
+                <small>{libros[i].c === 1 ? '1 capítulo' : `${libros[i].c} capítulos`}</small>
+              </FilaMisal>
             ))}
           </div>
         </section>

@@ -1,6 +1,6 @@
 import { Grupo, Interruptor } from './menus/Menus';
 import { useRef, useState } from 'react';
-import { Ico } from './comun';
+import { FilaMisal, Ico } from './comun';
 import { buscarEnTextos } from './busqueda';
 import { evangelistas, referenciaBreve, temas, relatos, type Tema } from './itinerarios';
 import { celebraciones, type Portada } from './escenas';
@@ -8,8 +8,8 @@ import { celebraciones, type Portada } from './escenas';
 export function Accesos() {
   return (
     <div className="accesos">
-      <a href="#/jesus"><Ico n="corazon" /><span>Jesús <br />me habla</span></a>
-      <a href="#/paralelos"><Ico n="paralelo" /><span>Evangelios <br />en paralelo</span></a>
+      <a href="#/jesus" draggable={false}><Ico n="corazon" /><span>Jesús <br />me habla</span></a>
+      <a href="#/paralelos" draggable={false}><Ico n="paralelo" /><span>Evangelios <br />en paralelo</span></a>
     </div>
   );
 }
@@ -68,12 +68,12 @@ export function Paralelos() {
       <section data-buscador-resultados="" aria-labelledby="titulo-relatos">
         <h1 className="lh" id="titulo-relatos">Evangelios en paralelo</h1>
         {coincidencias.length === 0 && <p className="intro" role="status">No hay relatos que coincidan.</p>}
-        <div className="list">
+        <div className="filas-misal">
           {coincidencias.map(({ id, titulo, citas }) => (
-            <a className="row" key={id} href={'#/paralelos/' + id + '/' + citas[0][0]}>
-              <span className="t">{titulo}<small>{citas.map(([a]) => evangelistas[a]).join(' · ')}</small></span>
-              <span className="ch" />
-            </a>
+            <FilaMisal key={id} href={'#/paralelos/' + id + '/' + citas[0][0]}>
+              <b>{titulo}</b>
+              <small>{citas.map(([a]) => evangelistas[a]).join(' · ')}</small>
+            </FilaMisal>
           ))}
         </div>
       </section>

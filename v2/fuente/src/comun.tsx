@@ -78,6 +78,24 @@ export const Creditos = () => (
 );
 
 export const Icon = ({ name }: { name: string }) => <Ico n={name} />;
+
+type DatosFilaMisal = { children: ReactNode; marca?: ReactNode } & (
+  { href: string; alPulsar?: never } | { href?: never; alPulsar: () => void }
+);
+
+export function FilaMisal({ children, marca, href, alPulsar }: DatosFilaMisal) {
+  const contenido = (
+    <>
+      {marca && <span className="fila-marca" aria-hidden="true">{marca}</span>}
+      <span className="fila-texto">{children}</span>
+      <Ico n="chevron-right" />
+    </>
+  );
+  return href
+    ? <a href={href} draggable={false}>{contenido}</a>
+    : <button type="button" onClick={alPulsar}>{contenido}</button>;
+}
+
 export function Ventana({
   titulo,
   cerrar,

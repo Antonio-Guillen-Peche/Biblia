@@ -11,7 +11,7 @@ import {
 } from './datos';
 import { buscarTexto, terminosBusqueda, variantesDePalabra, type ResultadoBusqueda, type ResultadosBusqueda } from './busqueda';
 import { link, referencia } from './rutas';
-import { Ico } from './comun';
+import { FilaMisal, Ico } from './comun';
 function Resaltado({ texto, formas }: { texto: string; formas: Set<string> }) {
   const partes = texto.split(/([\p{L}\p{N}\u00ad]+)/gu);
   return <>{partes.map((parte, i) => formas.has(plano(parte.replace(/\u00ad/g, '')))
@@ -26,25 +26,21 @@ function GrupoResultados({ titulo, lista, libros, formas }: {
   return (
     <section>
       <h2 className="lh" role="status">{titulo}</h2>
-      <div className="list resultados">
+      <div className="filas-misal">
         {lista.map((r, i) => (
-          <a className="row" key={[r.tipo, r.libro, r.cap, r.ver, i].join('/')}
-            href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
-            <span className="t">
-              {r.tipo === 'pasaje' ? (
-                <>
-                  <strong><Resaltado texto={r.titulo} formas={formas} /></strong>
-                  <small>{referencia(libros[r.libro], r.cap, r.ver)}</small>
-                </>
-              ) : (
-                <>
-                  <b>{libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}</b>{' '}
-                  <Resaltado texto={r.texto} formas={formas} />
-                </>
-              )}
-            </span>
-            <span className="ch" />
-          </a>
+          <FilaMisal key={[r.tipo, r.libro, r.cap, r.ver, i].join('/')} href={link({ b: r.libro, c: r.cap, ver: r.ver })}>
+            {r.tipo === 'pasaje' ? (
+              <>
+                <b><Resaltado texto={r.titulo} formas={formas} /></b>
+                <small>{referencia(libros[r.libro], r.cap, r.ver)}</small>
+              </>
+            ) : (
+              <>
+                <b>{libros[r.libro].a} {r.cap || 'Pról.'},{r.etq}</b>
+                <q><Resaltado texto={r.texto} formas={formas} /></q>
+              </>
+            )}
+          </FilaMisal>
         ))}
       </div>
     </section>
@@ -188,33 +184,22 @@ export function Buscar({ libros, inicio }: { libros: Libro[]; inicio?: string })
           <>
             <h2 className="lh">Buscar en la Biblia</h2>
             <p className="intro">Busca por cita, libro, palabras o nombre de un pasaje.</p>
-            <div className="list ejemplos">
+            <div className="filas-misal ejemplos">
               {['Jn 3,16', 'Hijo pródigo', 'Salmos', 'misericordia'].map((z) => (
-                <button className="row" key={z} onClick={() => setQ(z)}>
-                  <Ico n="buscar" />
-                  <span className="t">{z}</span>
-                  <span className="ch" />
-                </button>
+                <FilaMisal key={z} alPulsar={() => setQ(z)} marca={<Ico n="buscar" />}><b>{z}</b></FilaMisal>
               ))}
             </div>
           </>
         )}
         {directa && cita && (!cita.ver || citaValidada === t) && !estado && (
-          <div className="list cita">
-            <a className="row" href={href}>
-              <span className="t">Ir a {referencia(libros[cita.libro], cita.cap, cita.ver, cita.hasta)}</span>
-              <span className="ch" />
-            </a>
+          <div className="filas-misal cita">
+            <FilaMisal href={href}><b>Ir a {referencia(libros[cita.libro], cita.cap, cita.ver, cita.hasta)}</b></FilaMisal>
           </div>
         )}
         {!directa && (librosAfines.length > 0 || cita) && (
-          <div className="list cita">
+          <div className="filas-misal cita">
             {Array.from(new Set([...(cita ? [cita.libro] : []), ...librosAfines])).map((i) => (
-              <a key={i} className="row" href={'#/l/' + (i + 1)}>
-                <span className="n">{libros[i].a}</span>
-                <span className="t">{libros[i].n}</span>
-                <span className="ch" />
-              </a>
+              <FilaMisal key={i} href={'#/l/' + (i + 1)} marca={libros[i].a}><b>{libros[i].n}</b></FilaMisal>
             ))}
           </div>
         )}

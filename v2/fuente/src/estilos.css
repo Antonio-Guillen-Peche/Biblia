@@ -54,6 +54,10 @@ body {
 }
 body * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 body input, body .texto, body .texto * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+body :is(a[href^="#"], button), body :is(a[href^="#"], button) :is(img, svg) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
 a { color: inherit; text-decoration: none; }
 button, input, select { font-family: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -218,7 +222,7 @@ html.justificado .texto .ln + .ln { margin-top: .35em; }
 .texto .inicio-versiculo { display: inline-block; max-width: 100%; text-indent: 0; text-align: start; vertical-align: baseline; }
 html.justificado .texto .inicio-versiculo { display: inline; }
 html.justificado .texto .inicio-versiculo .v::after { content: "\2060"; }
-.texto .inicio-versiculo .v, .resultados .t > b { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
+.texto .inicio-versiculo .v { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
 .texto .ln { margin: 0; padding-left: 1.4em; text-indent: -1.4em; }
 .texto .ln.sg { padding-left: 2.6em; }
 .texto .ln + .pr, .texto .pr + .ln { margin-top: 0.62em; }
@@ -242,10 +246,5 @@ html.justificado .texto .inicio-versiculo .v::after { content: "\2060"; }
 .buscador button { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--app); color: #fff; font: 720 15.5px/1 var(--fu); }
 html.noche .buscador button { color: #1a1225; }
 .cita { margin-top: 14px; }
-.resultados .t { font-size: calc(15.5px * var(--fs)); line-height: 1.45; font-weight: 540; -webkit-hyphens: none; hyphens: none; }
-.resultados strong { font-weight: 730; }
 section + .alterno { margin-top: 28px; }
-.resultados b { color: var(--app); font-weight: 800; margin-right: 2px; }
-/* En los resultados la palabra buscada va en el color de la app, sin recuadro. */
-.resultados mark { background: none; box-shadow: none; padding: 0; color: var(--app); font-weight: 800; }
 mark { background: var(--tint); color: inherit; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 var(--app); }
