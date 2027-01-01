@@ -28,13 +28,14 @@ export function Caja({ inicial = '' }: { inicial?: string }) {
   const [q, escribir] = useState(inicial), [abierta, abrir] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null), caja = useRef<HTMLFormElement>(null);
   const t = q.trim(), libro = abierta && t.length > 1 ? libroSolo(t) : null, lista = abierta && t.length > 1 ? sugerir(t).slice(0, libro ? 4 : 5) : [];
-  const medir = () => { const e = campo.current; if (!e) return; e.style.height = '46px'; e.style.height = Math.min(150, e.scrollHeight) + 'px'; };
+  const medir = () => { const e = campo.current; if (!e) return; e.style.height = '46px'; e.style.overflowY = e.scrollHeight > 150 ? 'auto' : 'hidden'; e.style.height = Math.min(150, e.scrollHeight) + 'px'; };
   useLayoutEffect(medir, [q]);
   useEffect(() => {
     document.fonts?.ready.then(medir);
     const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) abrir(false); };
-    document.addEventListener('pointerdown', fuera);
-    return () => document.removeEventListener('pointerdown', fuera);
+    // Solo al tocar: si se cerrara al empezar a arrastrar, la página encogería a mitad del gesto.
+    document.addEventListener('pointerup', fuera);
+    return () => document.removeEventListener('pointerup', fuera);
   }, []);
   return (
     <form ref={caja} role="search" className="pq-form" onSubmit={(e) => {

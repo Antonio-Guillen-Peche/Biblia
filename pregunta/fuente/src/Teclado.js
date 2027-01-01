@@ -41,7 +41,9 @@ export function adaptarTeclado(marcoFijo = false) {
     if (editando) {
       sesion = true
       cuaderno = !!campo.closest('[data-edicion-cuaderno]')
-      busqueda = campo.matches('input[type="search"]') && !campo.closest('dialog')
+      // La caja de la pregunta es de varias líneas, pero es un buscador: si la página se
+      // compensara al moverse la ventana visible, parecería que no sube.
+      busqueda = campo.matches('input[type="search"],[role="search"] textarea') && !campo.closest('dialog')
     }
     if (anchoBase !== innerWidth) {
       // La altura previa al giro no sirve para distinguir la apertura del teclado.
