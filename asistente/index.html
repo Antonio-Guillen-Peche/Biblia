@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es" class="blanco">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbedff">
+<title>Pregunta a la Biblia · Prueba</title>
+<link rel="icon" href="../v2/icon-192.png"><link rel="apple-touch-icon" href="../v2/icon-180.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="manrope.woff2">
+<script>
+try{var f=JSON.parse(localStorage.getItem('biblia:v2:ajustes')||'{}').fondo||'auto';if(f==='auto')f=matchMedia('(prefers-color-scheme: dark)').matches?'noche':'blanco';document.documentElement.className=f;document.querySelector('meta[name=theme-color]').content=f==='noche'?'#282032':f==='claro'?'#f8ebed':'#fbedff'}catch(e){}
+</script>
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--app:#6539cf;--paper:#fff;--card:#fff;--tint:#f3eefb;--ink:#121316;--soft:#525b6c;--line:#e6e8ed;--cielo:#fbedff;--violeta:#ceb5ffae;--boton:#121316;--enboton:#fff}
+html.claro{--paper:#f8f2e6;--card:#fffcf6;--tint:#eee5f6;--cielo:#f8ebed;--violeta:#decbef88;--line:#e6dccd}
+html.noche{--paper:#151519;--card:#202026;--ink:#f6f5f9;--soft:#c3bfd1;--tint:#39304e;--app:#c7acff;--cielo:#282032;--violeta:#593c896b;--line:#383640;--boton:#f6f5f9;--enboton:#121316;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--cielo);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:500 17px/1.6 Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--cielo),transparent 110px),radial-gradient(ellipse 92vw 300px at 85% 96px,var(--violeta),transparent 90%),var(--paper);background-repeat:no-repeat}
+main{max-width:668px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) max(22px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 48px) max(22px,env(safe-area-inset-left))}
+.volver{display:inline-flex;align-items:center;min-height:44px;color:var(--app);font-weight:700;text-decoration:none}
+h1{font-size:clamp(32px,9.4vw,44px);line-height:1.1;letter-spacing:-.045em;margin:10px 0 8px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 22px}
+form{display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;min-width:0;resize:none;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 18px;min-height:56px;max-height:160px;outline:none}
+textarea:focus{border-color:var(--app)}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.ir,.bajar{background:var(--boton);color:var(--enboton);border-radius:28px;min-height:56px;padding:0 22px}
+button:disabled{opacity:.45}
+.bajar{width:100%;margin-top:14px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px}
+.caja p{margin:0}
+.barra{height:8px;border-radius:8px;background:var(--tint);margin-top:16px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:var(--app);transition:width .2s}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ideas button{background:var(--tint);color:var(--app);border-radius:20px;padding:10px 15px;font-size:15px;text-align:left;line-height:1.35}
+h2{font-size:22px;letter-spacing:-.03em;margin:34px 0 4px;font-weight:800;line-height:1.25}
+.nota{color:var(--soft);font-size:15px;margin:0 0 12px}
+#r>*{scroll-margin-top:calc(env(safe-area-inset-top) + 22px)}
+article{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 20px 6px;margin-top:12px}
+article h3{margin:0;font-size:18px;letter-spacing:-.02em;color:var(--app)}
+article small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+article p{margin:10px 0 0;hyphens:auto}
+article p.corto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+sup{font-size:11px;color:var(--app);font-weight:800;margin-right:2px;line-height:0}
+.pie{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:14px}
+.pie a,.pie button{display:inline-flex;align-items:center;min-height:48px;padding:0;background:none;color:var(--app);font-weight:700;font-size:15px;text-decoration:none}
+details{margin-top:30px}summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';color:var(--app);font-size:24px}details[open] summary::after{content:'–'}
+[hidden]{display:none!important}
+.fin{color:var(--soft);font-size:14px;margin-top:36px}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="../v2/">‹ Sagrada Biblia</a>
+<h1>Pregunta a la Biblia</h1>
+<p class="sub">Escribe con tus palabras lo que buscas o lo que te pasa. Verás pasajes de tu Biblia, tal como están escritos.</p>
+<section class="caja" id="descarga" hidden>
+  <p id="dtexto">La primera vez hay que descargar el buscador: unos 58 MB, mejor con wifi. Después funciona sin conexión y lo que preguntes no sale del teléfono.</p>
+  <div class="barra" id="barra" hidden><i></i></div>
+  <button class="bajar" id="bajar">Descargar el buscador</button>
+</section>
+<form id="f" hidden>
+  <textarea id="q" rows="1" maxlength="300" enterkeyhint="search" aria-label="Tu pregunta" placeholder="¿Qué leo cuando…?"></textarea>
+  <button class="ir" id="ir">Buscar</button>
+</form>
+<div class="ideas" id="ideas" hidden></div>
+<div id="r" aria-live="polite"></div>
+<p class="fin">Es una prueba. El buscador elige los pasajes con un programa, y a veces no acierta. El texto es siempre el de la Biblia, sin cambios.</p>
+</main>
+<script type="module">
+import { cargarTextos, cargarModelo, modeloGuardado, buscar, pasaje } from './motor.js';
+const $ = (i) => document.getElementById(i), nuevo = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const IDEAS = ['Me cuesta perdonar', 'La oveja que se perdió', 'Estoy agotado y no puedo más', '¿Qué hay después de la muerte?', 'Jesús anda sobre el agua'];
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let listo = false;
+async function preparar() {
+  $('bajar').hidden = true; $('barra').hidden = false;
+  try {
+    await Promise.all([cargarTextos(), cargarModelo((x) => { $('barra').firstChild.style.width = x * 100 + '%'; if (x >= .99) $('dtexto').textContent = 'Preparando el buscador…'; })]);
+    navigator.storage?.persist?.();
+    listo = true; $('descarga').hidden = true; $('f').hidden = $('ideas').hidden = false;
+  } catch (e) {
+    console.error(e); $('dtexto').textContent = 'No se ha podido preparar el buscador. Comprueba la conexión y vuelve a intentarlo.';
+    $('bajar').textContent = 'Volver a intentar'; $('bajar').hidden = false; $('barra').hidden = true;
+  }
+}
+$('bajar').onclick = preparar;
+if (await modeloGuardado()) { $('dtexto').textContent = 'Abriendo el buscador…'; $('descarga').hidden = false; preparar(); } else $('descarga').hidden = false;
+for (const t of IDEAS) { const b = nuevo('button', '', t); b.type = 'button'; b.onclick = () => { $('q').value = t; $('f').requestSubmit(); }; $('ideas').append(b); }
+const ajustar = () => { const q = $('q'); q.style.height = 'auto'; q.style.height = q.scrollHeight + 2 + 'px'; };
+$('q').oninput = ajustar;
+$('q').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } };
+function tarjeta(p) {
+  const d = pasaje(p), a = nuevo('article'), x = nuevo('p', 'corto'), pie = nuevo('div', 'pie'), ir = nuevo('a', '', 'Abrir en la Biblia ›');
+  if (d.titulo) a.append(nuevo('small', '', d.titulo));
+  a.append(nuevo('h3', '', d.cita));
+  for (const [n, t] of d.versos) x.append(nuevo('sup', '', n), t + ' ');
+  ir.href = d.enlace; pie.append(ir); a.append(x, pie);
+  requestAnimationFrame(() => { if (x.scrollHeight > x.clientHeight + 4) { const b = nuevo('button', '', 'Leer entero'); b.onclick = () => { b.textContent = x.classList.toggle('corto') ? 'Leer entero' : 'Recoger'; }; pie.append(b); } });
+  return a;
+}
+// Ante una posible crisis, lo primero es una persona, no un buscador.
+const CRISIS = /suicid|quitarme la vida|acabar con (mi vida|todo)|(quiero|ganas de|deseo) (morir|desaparecer)|no quiero (seguir )?vivi|matarme|hacerme daño/i;
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); const q = $('q').value.trim(); if (!q || !listo) return;
+  ajustar(); $('q').blur(); $('ir').disabled = true;
+  const r = $('r');
+  try {
+    if (CRISIS.test(q)) {
+      const c = nuevo('section', 'caja'); c.style.marginTop = '24px';
+      c.append(nuevo('p', '', 'Siento que estés pasando por esto. No te quedes solo ahora: avisa a alguien de confianza y dile cómo estás. En España puedes llamar gratis al 024, a cualquier hora. Si hay peligro inmediato, al 112.'));
+      r.replaceChildren(c, nuevo('h2', '', 'Dios está contigo'), tarjeta([...(await buscar('me siento solo')).situaciones[0].citas[0]]), tarjeta((await buscar('me siento solo')).situaciones[0].citas[1]));
+    } else {
+      const { situaciones, pasajes } = await buscar(q); r.replaceChildren();
+      for (const s of situaciones) r.append(nuevo('h2', '', s.nombre), nuevo('p', 'nota', 'Pasajes escogidos para este tema.'), ...s.citas.map(tarjeta));
+      if (situaciones.length) {
+        const d = nuevo('details'); d.append(nuevo('summary', '', 'Otros pasajes que se parecen')); d.append(...pasajes.map(tarjeta)); r.append(d);
+      } else r.append(nuevo('h2', '', 'Lo que he encontrado'), nuevo('p', 'nota', 'De más a menos parecido a tu pregunta.'), ...pasajes.map(tarjeta));
+    }
+    (r.firstElementChild)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (x) { console.error(x); r.replaceChildren(nuevo('h2', '', 'Algo ha fallado'), nuevo('p', 'nota', 'Vuelve a intentarlo. Si sigue igual, cierra la página y ábrela otra vez.')); }
+  $('ir').disabled = false;
+};
+</script>
+</body>
+</html>
