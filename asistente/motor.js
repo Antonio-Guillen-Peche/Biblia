@@ -189,9 +189,9 @@ export async function cargarTextos() {
   textos = await Promise.all(libros.map((_, i) => json('../v2/libros/' + String(i + 1).padStart(2, '0') + '.json')));
   indexar();
 }
-const PESADOS = ['modelo.onnx', 'ort-wasm-simd-threaded.wasm', 'vectores.bin', 'piezas.json', 'guia2.bin'];
+const PESADOS = ['modelo.onnx', 'ort-wasm-simd-threaded.wasm', 'vectores.bin', 'piezas.json', 'guia3.bin'];
 export const conSentido = () => !!sesion;
-const TAMANO = 59382928, ALMACEN = 'asistente-modelo-1';
+const TAMANO = 59413648, ALMACEN = 'asistente-modelo-1';
 export async function modeloGuardado() {
   try { const c = await caches.open(ALMACEN); return (await Promise.all(PESADOS.map((f) => c.match(new URL(f, location.href).href)))).every(Boolean); } catch { return false; }
 }
@@ -208,7 +208,7 @@ export async function cargarModelo(avance) {
   }
   piezas = new Map(JSON.parse(new TextDecoder().decode(d['piezas.json'])).map(([p, x], i) => { if (p.length > mayor) mayor = p.length; return [p, [i, x]]; }));
   vectores = new Int8Array(d['vectores.bin']); 
-  const g = d['guia2.bin'], n = datos.i.length * 384, k = datos.f.length * 384, N = datos.p.length; // frases, clasificador y centros
+  const g = d['guia3.bin'], n = datos.i.length * 384, k = datos.f.length * 384, N = datos.p.length; // frases, clasificador y centros
   guia = new Int8Array(g, 0, n); pesos = new Int8Array(g, n, k);
   const resto = new Float32Array(g.slice(n + k)); centro = resto.subarray(0, 384); centroP = resto.subarray(384, 768); largoP = resto.subarray(768, 768 + N);
   ort = await import('./ort.wasm.min.mjs');
@@ -239,7 +239,8 @@ export async function buscar(q) {
     datos.f.forEach((f, i) => { sen[i] = k[i] + 1.5 * producto(pesos, i, x) * datos.ew + (f[1] ? .4 * Math.max(...trozosDe(i).map(cerca)) : 0); });
   }
   const quien = /^\W*(qui[eé]n(es)? (fue|era|es|eran|fueron)|vida de|personaje|h[aá]blame de)\b/i.test(q), relato = /par[aá]bola|historia|relato|milagro/i.test(q);
-  const extra = (i) => (quien && datos.f[i][1] === 2 || relato && datos.f[i][1] === 1 ? .12 : 0);
+  const suelta = new Set(raices(q)).size < 2; // «el perdón», «la muerte»: se busca el tema, no un relato
+  const extra = (i) => (suelta && datos.f[i][1] === 0 && (lex[i] > .5 || cla[i]) ? .15 : 0) + (quien && datos.f[i][1] === 2 || relato && datos.f[i][1] === 1 ? .12 : 0);
   const nota = datos.f.map((_, i) => (v ? sen[i] + .3 * lex[i] + .2 * cla[i] + .3 * txt[i] : Math.max(lex[i], .75 * cla[i] + .25 * lex[i]) + .25 * txt[i]) + extra(i));
   const orden = nota.map((x, i) => [i, x]).sort((a, c) => c[1] - a[1]), [min, seguro, margen] = v ? [.62, .8, .1] : [.42, .62, .12];
   const fichas = orden.slice(0, 6).filter(([, x], k) => x >= (k ? Math.max(min * .8, orden[0][1] * .55) : min)).map(([i]) => i);
