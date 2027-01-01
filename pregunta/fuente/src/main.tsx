@@ -167,7 +167,11 @@ function Aplicacion() {
     const t = setTimeout(() => o.disconnect(), 900);
     return () => { clearTimeout(t); o.disconnect(); };
   }, [ruta]);
-  usePaso(contenido, ruta, () => { const p = intencion.current ?? 'forward'; intencion.current = null; return p; });
+  usePaso(contenido, ruta, (desde, hasta) => {
+    const paso = intencion.current ?? 'forward';
+    intencion.current = null;
+    return desde.v === 'explorar' && hasta.v === 'explorar' ? 'tab' : paso;
+  });
   const marcas: Marcas = {
     guardados, avisar,
     alternar(g) {

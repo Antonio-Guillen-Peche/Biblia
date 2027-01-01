@@ -38,9 +38,9 @@ export function Tarjeta({ cita, primera, marcas }: { cita: Cita; primera?: boole
           <span key={n} className={i < desde || i >= desde + d.versos.length ? 'fuera' : undefined}><sup>{n}</sup>{t} </span>
         ))}
       </p>
-      {(largo || ctx) && <button type="button" className="pq-mas" onClick={() => cambiar(siguiente)}>{rotulo}</button>}
+      {(largo || ctx) && <button type="button" className="pq-mas" onClick={() => cambiar(siguiente)}><span>{rotulo}</span></button>}
       <div className="pq-pie">
-        <a href={d.enlace}>Leer el capítulo</a>
+        <a href={d.enlace}><span>Leer el capítulo</span></a>
         <button type="button" aria-pressed={guardado} aria-label={guardado ? 'Quitar de Guardados' : 'Guardar'}
           onClick={() => marcas.alternar(g)}><Ico n="marca" lleno={guardado} /></button>
         <button type="button" aria-label="Compartir"
