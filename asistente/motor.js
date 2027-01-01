@@ -183,7 +183,7 @@ async function vector(q) {
 const producto = (M, f, v) => { let s = 0; for (let j = 0, o = f * 384; j < 384; j++) s += M[o + j] * v[j]; return s; };
 
 export async function cargarGuia() {
-  [libros, datos] = await Promise.all([json('../v2/libros/indice.json'), json('indice.json')]); prepararFichas();
+  [libros, datos] = await Promise.all([json('../v2/libros/indice.json'), json('indice.json?v=6')]); prepararFichas();
 }
 export async function cargarTextos() {
   textos = await Promise.all(libros.map((_, i) => json('../v2/libros/' + String(i + 1).padStart(2, '0') + '.json')));

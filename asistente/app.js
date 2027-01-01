@@ -1,4 +1,4 @@
-import { cargarGuia, cargarTextos, cargarModelo, modeloGuardado, conSentido, buscar, pasaje, apartado, leerCita, libroSolo, fichas, grupos, sugerir } from './motor.js';
+import { cargarGuia, cargarTextos, cargarModelo, modeloGuardado, conSentido, buscar, pasaje, apartado, leerCita, libroSolo, fichas, grupos, sugerir } from './motor.js?v=6';
 const $ = (i) => document.getElementById(i);
 const nuevo = (t, c, ...h) => { const e = document.createElement(t); if (c) e.className = c; e.append(...h.filter((x) => x != null && x !== false)); return e; };
 const TRAZOS = { buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3', der: 'M9 18l6-6-6-6', atras: 'M15 18l-6-6 6-6', marca: 'M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z', compartir: 'M8 9H4v12h16V9h-4M12 15V2m-5 5l5-5 5 5', hora: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', libro: 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', tema: 'M12 20 4 12C-1 6 6 0 12 6c6-6 13 0 8 6Z', persona: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0' };
