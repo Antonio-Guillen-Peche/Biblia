@@ -5,7 +5,6 @@ const ICONOS: Record<string, string> = {
   'calendar-days': 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1',
   'refresh-cw': 'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6m6 4a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
   ajustes: 'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm8 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
-  pregunta: 'M4 21l1.3-4.2A8.5 8.5 0 1 1 8.6 20ZM9.7 9.6a2.4 2.4 0 1 1 3.5 2.1c-.8.5-1.2.9-1.2 1.8M12 16.4v.1',
   corazon: 'M12 20 4 12C-1 6 6 0 12 6c6-6 13 0 8 6Z',
   paralelo: 'M3 4h7v16H3zM14 4h7v16h-7zM5.5 8h2m9 0h2m-13 4h2m9 0h2',
   olas: 'M3 8q2-3 5 0t5 0t5 0q1 1 3 0M3 13q2-3 5 0t5 0t5 0q1 1 3 0M3 18q2-3 5 0t5 0t5 0q1 1 3 0',

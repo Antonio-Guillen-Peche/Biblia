@@ -1,4 +1,4 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pregunta a la Biblia</title>
-<script>navigator.serviceWorker?.getRegistration('./').then(r=>r&&r.scope.endsWith('/Biblia/asistente/')&&r.unregister()).catch(()=>{}).finally(()=>location.replace('../v2/asistente/'+location.hash))</script>
-<noscript><a href="../v2/asistente/">Pregunta a la Biblia</a></noscript></html>
+<script>navigator.serviceWorker?.getRegistration('./').then(function(r){return r&&/\/asistente\/$/.test(r.scope)&&r.unregister()}).catch(function(){}).finally(function(){location.replace('../pregunta/')})</script>
+<noscript><a href="../pregunta/">Pregunta a la Biblia</a></noscript></html>

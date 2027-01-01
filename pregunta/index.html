@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es" class="blanco">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#fdf3dc" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Pregunta a la Biblia</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2" />
+    <meta name="description" content="Cuenta lo que te pasa, un relato que recuerdas o una cita, y encuentra los pasajes en la Sagrada Biblia." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+    <link rel="icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pregunta" />
+    
+    <script>
+      // Aplica el fondo guardado antes de pintar, para que no parpadee.
+      try {
+        var f = JSON.parse(localStorage.getItem('pregunta:ajustes') || '{}').fondo || 'auto';
+        if (f === 'auto') f = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
+        document.documentElement.className = f;
+        document.querySelector('meta[name=theme-color]').content = f === 'noche' ? '#2b2415' : f === 'claro' ? '#f8eed8' : '#fdf3dc';
+      } catch (e) {}
+    </script>
+    <style>
+      #marca-inicial { position: fixed; inset: 0; z-index: 10000; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #marca-inicial .centro { height: clamp(85%, var(--alto-inicial, 100%), 115%); display: grid; place-content: center; justify-items: center; gap: 18px; }
+      /* Tras el símbolo central se revela la interfaz con la cabecera completa. */
+      @keyframes apagar-marca { to { opacity: 0; } }
+      #marca-inicial.salida .centro { animation: apagar-marca 150ms ease-out both; }
+      #marca-inicial.salida { opacity: 0; transition: opacity 135ms ease-in-out 150ms; pointer-events: none; }
+      #marca-inicial svg { width: min(34vmin, 170px); height: auto; color: #85610f; }
+      html.noche #marca-inicial svg { color: #ecca80; }
+      :where(#marca-inicial) .marca-grande { font: 800 min(9vmin, 44px)/1.12 system-ui, sans-serif; letter-spacing: -0.05em; }
+      html.noche #marca-inicial { color: var(--ink, #ece5d9); }
+      #marca-inicial b { color: var(--app, #85610f); font-weight: inherit; }
+      html.noche #marca-inicial b { color: #ecca80; }
+      #ayuda-inicio { max-width: 22em; padding: 0 20px; font: 500 17px/1.5 -apple-system, sans-serif; text-align: center; color: #1d1a22; }
+      html.noche #ayuda-inicio { color: #ece5d9; }
+      #ayuda-inicio button { min-height: 46px; padding: 8px 22px; background: #85610f; border: 0; border-radius: 12px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-kc_v9r-o.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-HktYYFEU.css">
+  <style data-arranque-esencial>
+html.blanco { --cielo:#fdf3dc; --papel-inicial:#fff; background-color:var(--cielo) }
+html.claro { --cielo:#f8eed8; --papel-inicial:#f8f2e6; background-color:var(--cielo) }
+html.noche { --cielo:#2b2415; --papel-inicial:#151519; background-color:var(--cielo) }
+html:is(.blanco,.claro,.noche) :is(#apertura,#marca-inicial) {
+  background:linear-gradient(to bottom, var(--cielo) calc(env(safe-area-inset-top,0px) + 14px),
+    var(--papel-inicial) calc(env(safe-area-inset-top,0px) + 100px));
+}
+</style>
+</head>
+  <body>
+    <div id="marca-inicial" aria-label="Pregunta a la Biblia">
+      <div class="centro">
+        <svg viewBox="2 3 60 58" aria-hidden="true">
+    <path d="M32 7C17 7 6 16.5 6 28.5c0 7.2 4 13.4 10.2 17.3L14 57l12.5-7.2c1.8.3 3.6.4 5.5.4 15 0 26-9.5 26-21.7S47 7 32 7Z" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 23c-3.4-2.6-7.3-3.4-11.5-3.3v15.6c4.2-.1 8.1.7 11.5 3.3 3.4-2.6 7.3-3.4 11.5-3.3V19.7c-4.2-.1-8.1.7-11.5 3.3Zm0 0v15.3" fill="none" stroke="var(--gold, #c48a1f)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="marca-grande">Pregunta <b>a la Biblia</b></div>
+        <section id="ayuda-inicio" role="alert" hidden>
+          <p>La app aún no se ha abierto. Comprueba la conexión e inténtalo de nuevo.</p>
+          <button type="button">Reintentar</button>
+        </section>
+      </div>
+    </div>
+    <div id="color-estado" aria-hidden="true"></div>
+    <div id="root" inert></div>
+    <script>
+      // React prepara el contenido por debajo del mismo logotipo que se muestra desde el principio.
+      requestAnimationFrame(function () {
+        performance.mark('pregunta-inicio');
+        // Conservar el centro inicial si el móvil ajusta la altura de sus barras.
+        var inicio = document.getElementById('marca-inicial');
+        if (inicio && inicio.clientHeight) inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+      });
+      (function () {
+        var ayuda = document.getElementById('ayuda-inicio');
+        ayuda.querySelector('button').addEventListener('click', function () { location.reload(); });
+        function comprobarInicio() {
+          if (ayuda.isConnected) ayuda.hidden = false;
+        }
+        // Si el módulo queda pendiente, DOMContentLoaded puede tardar en llegar.
+        setTimeout(comprobarInicio, 15000);
+        document.addEventListener('DOMContentLoaded', function () {
+          // Si falla el módulo, ofrecer ayuda sin esperar a que venza el plazo del índice.
+          setTimeout(function () {
+            if (!document.getElementById('root').firstChild) comprobarInicio();
+          }, 1200);
+        }, { once: true });
+      })();
+    </script>
+  </body>
+</html>

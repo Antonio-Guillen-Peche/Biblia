@@ -1,3 +1,5 @@
+// Archivos propios del buscador y texto de la Biblia, que ya está publicado en la app de lectura.
+const PAGINA = location.href.split(/[?#]/)[0], MOTOR = new URL('motor/', PAGINA).href, BIBLIA = new URL('../v2/libros/', PAGINA).href;
 // Buscador por sentido. No redacta nada: elige pasajes y devuelve el texto literal de la Biblia.
 const json = async (u) => { const r = await fetch(u); if (!r.ok) throw Error('Sin conexión'); return r.json(); };
 const plano = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -5,7 +7,10 @@ const plano = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 // ——— Texto de la Biblia, leído de los mismos archivos que usa la app ———
 let libros, textos, datos;
 const cacheVersos = new Map();
-export const nombres = () => libros;
+export const listaLibros = () => libros;
+export const nombreCap = (b, c) => c === 0 ? libros[b].n + ' · Prólogo' : libros[b].a === 'Sal' ? 'Salmo ' + c : libros[b].n + ' ' + c;
+export const capitulo = (b, c) => versos(b, c);
+export const existe = (b, c) => !!libros[b] && c >= (libros[b].pr ? 0 : 1) && c <= libros[b].c;
 function versos(b, c) {
   const clave = b + '/' + c;
   if (cacheVersos.has(clave)) return cacheVersos.get(clave);
@@ -28,7 +33,7 @@ export function pasaje([b, c, desde, cuantos]) {
   const vs = versos(b, c).slice(desde, desde + cuantos), de = id(vs[0].n), a = id(vs.at(-1).n);
   return { b, c, de, hasta: a, titulo: vs[0].t, versos: vs.map((v) => [v.n, v.x]),
     cita: (libros[b].a === 'Sal' ? 'Salmo ' + c : libros[b].n + ' ' + c) + ', ' + de + (a !== de ? '-' + a : ''),
-    enlace: '../#/l/' + (b + 1) + '/' + c + '/' + de + (a !== de ? '-' + a : '') };
+    enlace: '#/l/' + (b + 1) + '/' + c + '/' + de + (a !== de ? '-' + a : '') };
 }
 
 // El apartado al que pertenece, si tiene algo más que el pasaje elegido.
@@ -183,24 +188,23 @@ async function vector(q) {
 const producto = (M, f, v) => { let s = 0; for (let j = 0, o = f * 384; j < 384; j++) s += M[o + j] * v[j]; return s; };
 
 export async function cargarGuia() {
-  [libros, datos] = await Promise.all([json('../libros/indice.json'), json('indice.json?v=10')]); prepararFichas();
+  [libros, datos] = await Promise.all([json(BIBLIA + 'indice.json'), json(MOTOR + 'indice.json')]); prepararFichas();
 }
 export async function cargarTextos() {
-  textos = await Promise.all(libros.map((_, i) => json('../libros/' + String(i + 1).padStart(2, '0') + '.json')));
+  textos = await Promise.all(libros.map((_, i) => json(BIBLIA + String(i + 1).padStart(2, '0') + '.json')));
   indexar();
 }
 const PESADOS = ['modelo.onnx', 'ort-wasm-simd-threaded.wasm', 'vectores.bin', 'piezas.json', 'guia4.bin'];
 export const conSentido = () => !!sesion;
-const TAMANO = 59435152, ALMACEN = 'asistente-modelo-1';
-// También vale lo descargado cuando esta página era una prueba fuera de la app.
-const enCache = async (c, url) => await c.match(url) ?? await c.match(url.replace('/v2/asistente/', '/asistente/'));
+const TAMANO = 59435152, ALMACEN = 'pregunta-modelo-1';
+const enCache = (c, url) => c.match(url);
 export async function modeloGuardado() {
-  try { const c = await caches.open(ALMACEN); return (await Promise.all(PESADOS.map((f) => enCache(c, new URL(f, location.href).href)))).every(Boolean); } catch { return false; }
+  try { const c = await caches.open(ALMACEN); return (await Promise.all(PESADOS.map((f) => enCache(c, MOTOR + f)))).every(Boolean); } catch { return false; }
 }
 export async function cargarModelo(avance) {
   let hecho = 0; const d = {}, cache = await caches.open(ALMACEN).catch(() => null);
   for (const f of PESADOS) {
-    const url = new URL(f, location.href).href, guardado = cache && await enCache(cache, url);
+    const url = MOTOR + f, guardado = cache && await enCache(cache, url);
     if (guardado) { d[f] = await guardado.arrayBuffer(); hecho += d[f].byteLength; avance(hecho / TAMANO); continue; }
     const r = await fetch(url); if (!r.ok) throw Error('Sin conexión');
     const lector = r.body.getReader(), trozos = [];
@@ -213,9 +217,9 @@ export async function cargarModelo(avance) {
   const g = d['guia4.bin'], n = datos.i.length * 384, k = datos.f.length * 384, N = datos.p.length; // frases, clasificador y centros
   guia = new Int8Array(g, 0, n); pesos = new Int8Array(g, n, k);
   const resto = new Float32Array(g.slice(n + k)); centro = resto.subarray(0, 384); centroP = resto.subarray(384, 768); largoP = resto.subarray(768, 768 + N);
-  ort = await import('./ort.wasm.min.mjs');
+  ort = await import(/* @vite-ignore */ MOTOR + 'ort.wasm.min.mjs');
   ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = d['ort-wasm-simd-threaded.wasm'];
-  ort.env.wasm.wasmPaths = new URL('./', location.href).href;
+  ort.env.wasm.wasmPaths = MOTOR;
   sesion = await ort.InferenceSession.create(new Uint8Array(d['modelo.onnx']), { executionProviders: ['wasm'] });
 }
 
@@ -261,3 +265,5 @@ export async function buscar(q) {
   }
   return { frases: porFrase(q), fichas, claro: fichas.length > 0 && orden[0][1] >= seguro && orden[0][1] - orden[1][1] >= margen, pasajes, hay, orden: orden.slice(0, 3), sen, lex, cla, txt };
 }
+
+export async function borrarModelo() { await caches.delete(ALMACEN); sesion = undefined; }
