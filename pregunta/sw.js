@@ -1,11 +1,11 @@
 // Generado por scripts/offline.mjs. No editar.
-const CACHE = 'pregunta:app:31365a7b877b';
-const EDICION = "1.0.9";
-const ARCHIVOS = ["assets/index-BbMi4pe2.css","assets/index-CMF78SvK.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest","motor/indice.json","motor/ort-wasm-simd-threaded.mjs","motor/ort.wasm.min.mjs"];
+const CACHE = 'pregunta:app:e9fd5d02d14a';
+const EDICION = "1.0.10";
+const ARCHIVOS = ["assets/index-COrzli4-.css","assets/index-Dxr_UOj0.js","assets/manrope-cyrillic-ext-wght-normal-CjXd_BBD.woff2","assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","assets/manrope-greek-wght-normal-DYTlBpHj.woff2","assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest","motor/indice.json","motor/ort-wasm-simd-threaded.mjs","motor/ort.wasm.min.mjs"];
 // El texto de la Biblia no cambia con cada versión: se guarda aparte y solo una vez.
 const TEXTOS = 'pregunta:textos:1';
 const LIBROS = ['indice', ...Array.from({ length: 73 }, (_, i) => String(i + 1).padStart(2, '0'))].map(n => new URL('../v2/libros/' + n + '.json', self.registration.scope).href);
-const RECURSOS_PORTADA = ["assets/index-CMF78SvK.js","assets/index-BbMi4pe2.css"];
+const RECURSOS_PORTADA = ["assets/index-Dxr_UOj0.js","assets/index-COrzli4-.css"];
 
 async function descargarPortada() {
   for (const edicion of [CACHE, CACHE + '-' + Date.now()]) {

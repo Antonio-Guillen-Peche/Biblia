@@ -41,7 +41,11 @@ html:has(main[data-vista="inicio"]), html:has(main[data-vista="pregunta"]) {
 .pq-tipo {margin:22px 0 2px;color:var(--app);font:700 15px/1.4 var(--fu);letter-spacing:-.01em}
 .pq-titulo {margin:0 0 4px;font:810 clamp(27px,7.6vw,38px)/1.14 var(--fu);letter-spacing:-.052em;text-wrap:balance;overflow-wrap:anywhere}
 .pq-titulo.pq-parecidos {margin-block-start:24px}
-.pq-tarjeta {margin-top:12px;padding:17px 20px 4px;background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.pq-tarjeta {
+  --margen-tarjeta:20px;
+  margin-top:12px;padding:17px var(--margen-tarjeta) 0;
+  background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line);overflow:hidden;
+}
 .pq-tarjeta > small {display:block;color:var(--soft);font:550 14px/1.4 var(--fu)}
 .pq-tarjeta h3 {margin:0;color:var(--app);font:780 18px/1.4 var(--fu);letter-spacing:-.025em}
 .pq-texto {margin:8px 0 0;font:500 calc(18px * var(--fs))/1.6 var(--fu);letter-spacing:-.015em;color:var(--ink);overflow-wrap:break-word}
@@ -51,11 +55,24 @@ html.justificado .pq-texto {text-align:justify;hyphens:auto;-webkit-hyphens:auto
 .pq-texto .fuera {color:var(--soft)}
 .pq-texto .elegido {background:linear-gradient(var(--tint),var(--tint)) 0 50%/100% 84% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .pq-texto sup {margin-right:.3em;color:var(--app);font:780 .62em/0 var(--fu);vertical-align:.5em}
-.pq-mas {min-height:44px;padding:0;border:0;background:none;color:var(--app);font:700 15px/1.3 var(--fu);text-align:left}
-.pq-pie {display:flex;align-items:center;margin-top:8px;border-top:1px solid var(--line)}
-.pq-pie a {flex:1;display:flex;align-items:center;min-height:50px;color:var(--app);font:730 15px/1.3 var(--fu)}
-.pq-pie button {display:grid;place-items:center;width:46px;height:50px;padding:0;border:0;background:none;color:var(--soft)}
-.pq-pie button:last-child {margin-right:-12px}
+.pq-mas {
+  display:block;min-height:44px;width:calc(100% + 2 * var(--margen-tarjeta));
+  margin-inline:calc(-1 * var(--margen-tarjeta));padding:0 var(--margen-tarjeta);
+  border:0;background:none;color:var(--app);font:700 15px/1.3 var(--fu);text-align:left;
+}
+.pq-pie {
+  display:flex;align-items:stretch;position:relative;
+  margin-block-start:8px;margin-inline:calc(-1 * var(--margen-tarjeta));
+}
+.pq-pie::before {
+  content:"";position:absolute;inset:0 var(--margen-tarjeta) auto;
+  height:1px;background:var(--line);pointer-events:none;
+}
+.pq-pie a {flex:1;min-width:0;display:flex;align-items:center;min-height:50px;padding-inline-start:var(--margen-tarjeta);color:var(--app);font:730 15px/1.3 var(--fu)}
+.pq-pie button {display:grid;place-items:center;width:46px;min-height:50px;padding:0;border:0;background:none;color:var(--soft)}
+.pq-pie button:last-child {width:54px;padding-inline-end:8px}
+.pq-pie:has(> :is(a[href],button):active) {background-color:var(--pulsacion)}
+body main .pq-pie > :is(a[href],button:enabled):active {background-color:transparent}
 .pq-pie button[aria-pressed=true] {color:var(--app)}
 .pq-pie .ico {width:21px;height:21px}
 .ico {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
